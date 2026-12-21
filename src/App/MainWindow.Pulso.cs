@@ -96,6 +96,20 @@ public partial class MainWindow
                         "Duplicación lista. Para enviar toques activa el Modo desarrollador en el iPhone y vuelve a conectar.",
                 };
             }
+            case "control":
+            {
+                var device = Device();
+                string? failure = null;
+                try { await _viewModel.StartAutomationControlAsync(device.Udid, device.IsWireless || device.IsPairedNetwork, timeout.Token); }
+                catch (Exception error) when (error is not OperationCanceledException) { failure = error.Message; }
+                var target = await backend.ResolveAsync(AutomationDeviceId.Encode(device.Udid), timeout.Token);
+                return new
+                {
+                    control = target.Device.ControlAvailable,
+                    message = target.Device.ControlAvailable ? null : failure ??
+                        "El control táctil no se pudo iniciar. Activa el Modo desarrollador en el iPhone (Ajustes → Privacidad y seguridad), reinícialo y vuelve a intentarlo.",
+                };
+            }
             case "frame":
             {
                 var shot = await backend.ResolveScreenshotAsync(AutomationDeviceId.Encode(Device().Udid), timeout.Token);

@@ -52,7 +52,7 @@ input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input
 <body>
 <header class="top"><div class="spread">
  <div class="flex"><div class="brand"><svg viewBox="0 0 40 40" fill="none"><path fill="currentColor" d="M1 24 13 5h21l5 8-9 14H17l5-8h4l4-6H17L6 31zM8 35l9-14h6l-9 14z"/></svg>PULSO</div><span class="by">Editor de controles</span></div>
- <div class="tools"><span id="link" class="pill"><i class="dot"></i><span id="linkmsg">Sin conexión</span></span><button id="mapbtn" class="light"><i data-i="keyboard"></i>Mapeo de teclado</button><button id="connect" class="light"><i data-i="usb"></i><span id="connectlabel">Usar en Pulso</span></button><button id="advanced" class="plain small" hidden><i data-i="cycle"></i>Avanzado</button><button class="plain ic" id="help" aria-label="Ayuda" title="Ayuda"><i data-i="help"></i></button></div>
+ <div class="tools"><span id="link" class="pill"><i class="dot"></i><span id="linkmsg">Sin conexión</span></span><button id="mapbtn" class="light"><i data-i="keyboard"></i>Mapeo de teclado</button><button id="touchbtn" class="light"><i data-i="phone"></i>Start touch control</button><button id="connect" class="light"><i data-i="usb"></i><span id="connectlabel">Usar en Pulso</span></button><button id="advanced" class="plain small" hidden><i data-i="cycle"></i>Avanzado</button><button class="plain ic" id="help" aria-label="Ayuda" title="Ayuda"><i data-i="help"></i></button></div>
 </div></header>
 <main class="container">
  <div class="titleline"><div><div class="flex"><h1 id="profileName">Free Fire</h1><button class="ic plain edit-only" id="rename" title="Editar nombre del perfil" aria-label="Cambiar nombre del perfil"><i data-i="pen"></i></button></div><p class="sub" id="subtitle">iPhone · iOS 18 &nbsp; / &nbsp; Perfil de ejemplo</p></div>
@@ -318,6 +318,7 @@ $('help').onclick=()=>$('about').showModal();
 let runGen=0,camDrag=null;
 function usbUI(){put('linkmsg','Editor de perfiles');put('subtitle','Perfil para Pulso.exe   /   iPhone · iOS 18')}
 $('connect').onclick=()=>$('usb').showModal();
+$('touchbtn').onclick=()=>$('usb').showModal();
 $('usbExport').onclick=()=>{$('usb').close();$('export').click()};
 // Dentro de Pulso.exe (WebView2) el perfil se aplica directamente al mapeo nativo.
 const host=window.chrome&&window.chrome.webview;
@@ -585,6 +586,13 @@ if(host){
   setTimeout(()=>frames(gen),150)
  }
  $('connect').onclick=()=>{put('deverror','');list();$('devices').showModal()};
+ $('touchbtn').onclick=async()=>{
+  if(!device){tell('Conecta primero el iPhone.');put('deverror','');list();$('devices').showModal();return}
+  $('touchbtn').disabled=true;tell('Iniciando el control táctil…');
+  try{const r=await call('control',{id:device.id});device.control=r.control;pill();
+   tell(r.control?'Control táctil listo: tus teclas ya tocan el iPhone.':(r.message||'El control táctil no está listo.'))}
+  catch(e){tell(e.message)}finally{$('touchbtn').disabled=false}
+ };
  $('play').onclick=async()=>{
   if(!device)return;$('play').disabled=true;
   try{const r=await call('play',{id:device.id,profile:exported()});
