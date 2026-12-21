@@ -14,6 +14,17 @@ PULSO is a standalone Windows app for mirroring and controlling an iPhone over U
 
 Internal process communication remains local and private. The app talks to `iUsbBridge.exe` over stdin and stdout pipes, and to the native core in-process. Windows Explorer drive mapping is an optional feature that you start yourself. It serves WebDAV on loopback and is not an API that PULSO depends on.
 
+## Verified in CI
+
+Every push builds on `windows-latest`, runs the native (33 CTest) and managed test suites, then launches the published `Pulso.exe` for 25 seconds. The smoke test checks that:
+
+- `Pulso.exe` and `iPhoneMirror.Driver.exe` are GUI-subsystem (windowed) executables, and the ProductName is `PULSO`.
+- The bundle ships `tools/iUsbBridge.exe`, `iPhoneMirror.Core.dll`, the libusb runtimes, the VC++ runtime, `LICENSE` and `THIRD_PARTY_NOTICES.md`, and no `iPhoneMirror.exe`.
+- The app starts and stays running. On a clean machine it opens the **First run setup** window.
+- It spawns no console processes and opens no loopback listener or port 17890.
+
+The UxPlay AirPlay fallback is bundled (`-IncludeUxPlayRuntime`). The only remaining optional download is GPU frame generation, a preview feature that is off by default. It is fetched as a hash-pinned ZIP from the upstream GitHub release and does not need Mirract installed.
+
 ## How it works
 
 ```mermaid
