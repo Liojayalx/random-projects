@@ -1,0 +1,10 @@
+LIBRARY dnssd
+EXPORTS
+    DNSServiceRefDeallocate
+    DNSServiceRegister
+    IPhoneMirrorAirPlayRecordsReleased
+    TXTRecordCreate
+    TXTRecordDeallocate
+    TXTRecordGetBytesPtr
+    TXTRecordGetLength
+    TXTRecordSetValue

@@ -1,0 +1,29 @@
+* text=auto
+
+*.cpp text eol=lf
+*.h text eol=lf
+*.cs text eol=lf
+*.xaml text eol=lf
+*.xml text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf
+Remove-Selected-iPhone-Drivers.cmd text eol=crlf
+
+*.dll -text
+*.exe -text
+*.sys -text
+*.lib -text
+*.zip -text
+*.png -text
+*.ico -text
+
+src/Core/tests/fixtures/quicktime_video_hack/* -text
+src/Core/tests/fixtures/quicktime_video_hack/LICENSE text eol=lf
+
+tests/fixtures/coredevice/*.hevc -text
+# Preserve the pinned upstream patch, including whitespace in context lines.
+third_party/rplayhub/ffmpeg-rvra.patch -text -whitespace
+# Match the recorded AirPlay patch hashes on every checkout.
+third_party/airplay-server/patches/* text eol=lf

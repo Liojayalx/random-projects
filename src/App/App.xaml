@@ -1,0 +1,273 @@
+<Application x:Class="IPhoneMirror.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:system="clr-namespace:System;assembly=mscorlib"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark"/>
+                <ui:ControlsDictionary/>
+                <ResourceDictionary Source="Localization/Strings.zh-CN.xaml"/>
+                <ResourceDictionary Source="Themes/DarkTheme.xaml"/>
+                <ResourceDictionary Source="Animations/ModernAnimations.xaml"/>
+                <ResourceDictionary Source="Themes/DesignTokens.xaml"/>
+                <ResourceDictionary Source="Controls/Buttons.xaml"/>
+                <ResourceDictionary Source="Controls/Inputs.xaml"/>
+                <ResourceDictionary Source="Controls/ModernControls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+        <system:String x:Key="AppDisplayName">PULSO</system:String>
+        <Visibility x:Key="InterfaceDescriptionsVisibility">Collapsed</Visibility>
+
+        <!-- Explanatory copy follows the live preference. Keep actionable
+             messages in a separate OptionalSettingsMessage below the setting. -->
+        <Style x:Key="SettingsDescription" TargetType="TextBlock" BasedOn="{StaticResource DetailLabel}">
+            <Setter Property="Visibility" Value="{DynamicResource InterfaceDescriptionsVisibility}"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PairedSettingsLabel" TargetType="TextBlock" BasedOn="{StaticResource DetailLabel}">
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="0,0,0,5"/>
+        </Style>
+
+        <DataTemplate x:Key="WirelessQualityFields">
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="{DynamicResource WirelessResolutionLabel}" Style="{StaticResource PairedSettingsLabel}"/>
+                <TextBlock Grid.Column="2" Text="{DynamicResource WirelessFrameRateLabel}" Style="{StaticResource PairedSettingsLabel}"/>
+                <ComboBox Grid.Row="1" AutomationProperties.Name="{DynamicResource WirelessResolutionLabel}"
+                    AutomationProperties.AutomationId="WirelessResolutionComboBox"
+                    ItemsSource="{Binding WirelessDisplayProfiles}" DisplayMemberPath="ResolutionLabel"
+                    SelectedItem="{Binding SelectedWirelessDisplayProfile, Mode=TwoWay, NotifyOnSourceUpdated=True}"/>
+                <ComboBox Grid.Row="1" Grid.Column="2" AutomationProperties.Name="{DynamicResource WirelessFrameRateLabel}"
+                    AutomationProperties.AutomationId="WirelessFrameRateComboBox"
+                    ItemsSource="{Binding WirelessFrameRates}"
+                    ItemStringFormat="{}{0} fps"
+                    SelectedItem="{Binding SelectedWirelessFrameRate, Mode=TwoWay, NotifyOnSourceUpdated=True}"/>
+            </Grid>
+        </DataTemplate>
+
+        <Style x:Key="OptionalSettingsMessage" TargetType="TextBlock" BasedOn="{StaticResource DetailLabel}">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+            <Setter Property="AutomationProperties.LiveSetting" Value="Polite"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Brand artwork uses a stable palette; keep it separate from window
+             layout so all donation surfaces share the same resources. -->
+        <SolidColorBrush x:Key="DonationActionBorderBrush" Color="#FFBC1748"/>
+        <SolidColorBrush x:Key="DonationActionHoverBrush" Color="#FFE01B50"/>
+        <SolidColorBrush x:Key="DonationActionPressedBrush" Color="#FFAD123D"/>
+        <LinearGradientBrush x:Key="DonationActionBrush" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#FFD71E53" Offset="0"/>
+            <GradientStop Color="#FFBC1748" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="DonationHeaderBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#18D71E53" Offset="0"/>
+            <GradientStop Color="#180F6CBD" Offset="1"/>
+        </LinearGradientBrush>
+        <SolidColorBrush x:Key="DonationWeChatBrush" Color="#FF07C160"/>
+        <SolidColorBrush x:Key="DonationAlipayBrush" Color="#FF1677FF"/>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource BodyFontSize}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
+        </Style>
+
+        <Style TargetType="ProgressBar">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource BorderSoftBrush}"/>
+        </Style>
+
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>
+            <Setter Property="Padding" Value="{DynamicResource CardPadding}"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="3" Direction="270"
+                                      Color="{DynamicResource CardShadowColor}" Opacity="0.14"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WorkspaceCardBorder" TargetType="Border"
+               BasedOn="{StaticResource CardBorder}">
+            <Setter Property="Background" Value="{DynamicResource WorkspaceCardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270"
+                                      Color="{DynamicResource CardShadowColor}" Opacity="0.1"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="WorkspaceSidebarSurface" TargetType="Border" BasedOn="{StaticResource WorkspaceCardBorder}">
+            <!-- Tint the window backdrop; a shadow on the full panel darkens its translucent fill. -->
+            <Setter Property="Background" Value="{DynamicResource WorkspaceSidebarBrush}"/>
+            <Setter Property="Effect" Value="{x:Null}"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+        <Style x:Key="WorkspacePanelTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FontSize16}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+        <Style x:Key="WorkspacePanelHeaderButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Margin" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style x:Key="DeviceContextMenuStyle" TargetType="ContextMenu">
+            <Setter Property="Background" Value="{DynamicResource PanelRaisedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="HasDropShadow" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{StaticResource PopupCornerRadius}" Padding="{TemplateBinding Padding}">
+                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DeviceMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSize13}"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="MinWidth" Value="150"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="MenuRoot" Background="{TemplateBinding Background}"
+                                 CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ContentPresenter ContentSource="Header"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"
+                                                  VerticalAlignment="Center"/>
+                                <Path x:Name="CheckIndicator" Grid.Column="1" Margin="12,0,0,0"
+                                      Data="M 1,5 L 4,8 L 10,1" StrokeThickness="2"
+                                      Stroke="{DynamicResource AccentBrush}" StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckIndicator" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="MenuRoot" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DeviceSubmenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FontSize13}"/>
+            <Setter Property="Padding" Value="14,9"/>
+            <Setter Property="MinWidth" Value="150"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Grid>
+                            <Border x:Name="MenuRoot" Background="{TemplateBinding Background}"
+                                    CornerRadius="{StaticResource ControlCornerRadius}" Padding="{TemplateBinding Padding}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <ContentPresenter ContentSource="Header"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}"
+                                                      VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="&gt;" Margin="18,0,0,0"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <Popup x:Name="PART_Popup" AllowsTransparency="True"
+                                   Focusable="False" Placement="Right" HorizontalOffset="-4"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                                <Border Background="{DynamicResource PanelRaisedBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="1" CornerRadius="{StaticResource PopupCornerRadius}" Padding="5">
+                                    <StackPanel IsItemsHost="True"
+                                                KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="MenuRoot" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="MenuRoot" Property="Background" Value="{DynamicResource ControlHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DeviceMenuSeparatorStyle" TargetType="Separator">
+            <Setter Property="Margin" Value="10,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="{DynamicResource BorderSoftBrush}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

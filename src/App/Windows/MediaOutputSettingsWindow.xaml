@@ -1,0 +1,483 @@
+<chrome:RoundedWindow x:Class="IPhoneMirror.App.Windows.MediaOutputSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:animations="clr-namespace:IPhoneMirror.UI.Animations"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="{DynamicResource MediaOutputTitle}"
+        Width="680" Height="560" MinWidth="522" MinHeight="440"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        Foreground="{DynamicResource TextBrush}"
+        xmlns:chrome="clr-namespace:IPhoneMirror.UI.Controls"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent">
+    <chrome:RoundedWindow.Resources>
+        <Style x:Key="OutputTextField" TargetType="TextBox" BasedOn="{StaticResource ReceiverTextBox}">
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="MinHeight" Value="{StaticResource ControlMinHeight}"/>
+            <Setter Property="Padding" Value="{StaticResource InputPadding}"/>
+        </Style>
+        <Style x:Key="SectionCard" TargetType="Border">
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="{DynamicResource CardPadding}"/>
+            <Setter Property="Margin" Value="0,12,0,0"/>
+        </Style>
+        <Style x:Key="OutputSectionHeading" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+    </chrome:RoundedWindow.Resources>
+
+    <Grid Style="{StaticResource SubWindowPageRoot}"
+          animations:PageTransition.IsEnabled="True">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="16"/>
+            <RowDefinition Height="*" MinHeight="{StaticResource DialogContentMinHeight}"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Style="{StaticResource SubWindowHeader}">
+            <StackPanel Margin="0,0,48,0">
+                <TextBlock Text="{DynamicResource MediaOutputTitle}"
+                           animations:WindowDragBehavior.IsEnabled="True"
+                           Style="{StaticResource SubWindowTitle}"/>
+                <DockPanel Margin="0,4,0,0">
+                    <TextBlock DockPanel.Dock="Left" Text="{DynamicResource OutputDevice}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="OutputDeviceBox" ItemsSource="{Binding Devices}" DisplayMemberPath="DisplayName"
+                              SelectedItem="{Binding SelectedDevice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              HorizontalAlignment="Left" MinWidth="140" MaxWidth="300"
+                              AutomationProperties.Name="{DynamicResource OutputDevice}">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}"/>
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </DockPanel>
+                <TextBlock Text="{Binding ActiveOutputsText}" TextTrimming="CharacterEllipsis" ToolTip="{Binding ActiveOutputsText}"
+                           Style="{StaticResource SecondaryText}"/>
+            </StackPanel>
+            <Button Style="{StaticResource SubWindowCloseButton}" Click="OnCloseClick">
+                <ui:SymbolIcon Style="{StaticResource ButtonSymbolIcon}" Symbol="Dismiss20" FontSize="18"/>
+            </Button>
+        </Grid>
+
+        <TabControl x:Name="OutputTabs" Grid.Row="2" Style="{StaticResource SubWindowTabControl}"
+                    SelectionChanged="OnOutputTabChanged">
+            <TabItem x:Name="RecordingTab" Header="{DynamicResource RecordTab}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource SectionCard}">
+                        <StackPanel Grid.IsSharedSizeScope="True">
+                            <DockPanel Margin="0,0,0,6">
+                                <TextBlock Text="{DynamicResource StreamPictureSection}" Style="{StaticResource OutputSectionHeading}"
+                                           VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <WrapPanel HorizontalAlignment="Right">
+                                    <Button x:Name="SaveRecordingPreferencesButton" Margin="0,0,8,0"
+                                            Content="{DynamicResource SaveRecordingPreferences}" Click="OnSaveRecordingPreferences"/>
+                                    <Button x:Name="ResetRecordingPreferencesButton"
+                                            Content="{DynamicResource ResetRecordingPreferences}" Click="OnResetRecordingPreferences"/>
+                                </WrapPanel>
+                            </DockPanel>
+                            <TextBlock x:Name="RecordingPreferencesDescription" Style="{StaticResource SettingsDescription}"
+                                       Margin="0,0,0,6" TextWrapping="Wrap" Text="{DynamicResource RecordingPreferencesDescription}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource OutputWidth}" Style="{StaticResource DetailLabel}"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                        <TextBox AutomationProperties.Name="{DynamicResource OutputWidth}" x:Name="RecordWidthBox" Style="{StaticResource OutputTextField}"/>
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{DynamicResource OutputHeight}" Style="{StaticResource DetailLabel}"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                        <TextBox AutomationProperties.Name="{DynamicResource OutputHeight}" x:Name="RecordHeightBox" Style="{StaticResource OutputTextField}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource OutputFps}" Style="{StaticResource DetailLabel}"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                        <TextBox AutomationProperties.Name="{DynamicResource OutputFps}" x:Name="RecordFpsBox">
+                                            <TextBox.Style>
+                                                <Style TargetType="TextBox" BasedOn="{StaticResource OutputTextField}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsChecked, ElementName=RecordFollowPreviewBox}" Value="True">
+                                                            <Setter Property="Visibility" Value="Hidden"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBox.Style>
+                                        </TextBox>
+                                        <TextBlock Text="{DynamicResource PreviewRecordingVariableRate}" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsChecked, ElementName=RecordFollowPreviewBox}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{DynamicResource OutputBitrate}" Style="{StaticResource DetailLabel}"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                        <TextBox AutomationProperties.Name="{DynamicResource OutputBitrate}" x:Name="RecordBitrateBox" Style="{StaticResource OutputTextField}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox x:Name="RecordFollowPreviewBox" Margin="0,8,0,0"
+                                      Content="{DynamicResource PreviewRecordingMode}"
+                                      IsChecked="False" IsEnabled="{Binding CanStartRecording}"/>
+                            <TextBlock Style="{StaticResource SettingsDescription}"
+                                       Text="{DynamicResource PreviewRecordingDescription}" TextWrapping="Wrap"/>
+                            <Border BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Margin="0,10,0,8"/>
+                            <DockPanel>
+                                <TextBox x:Name="RecordOffsetBox" DockPanel.Dock="Right" Width="92" Margin="12,0,0,0"
+                                         Style="{StaticResource OutputTextField}" Text="0"
+                                         AutomationProperties.Name="{DynamicResource OutputAudioOffset}"/>
+                                <TextBlock Text="{DynamicResource OutputAudioOffset}" Style="{StaticResource BodyText}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock x:Name="RecordOffsetDescription" Style="{StaticResource SettingsDescription}"
+                                       Margin="0,4,0,0" TextWrapping="Wrap" Text="{DynamicResource OutputAudioOffsetDescription}"/>
+                            <Border BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Margin="0,10,0,8"/>
+                            <TextBlock Text="{DynamicResource RecordingMicrophone}" Style="{StaticResource OutputSectionHeading}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="RecordMicrophoneBox" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                          IsSynchronizedWithCurrentItem="False" IsEnabled="{Binding CanStartRecording}"
+                                          AutomationProperties.Name="{DynamicResource RecordingMicrophone}"/>
+                                <Button x:Name="RefreshRecordMicrophonesButton" Grid.Column="1" Margin="8,0,0,0"
+                                        Style="{StaticResource IconButton}" ToolTip="{DynamicResource RefreshMicrophones}"
+                                        AutomationProperties.Name="{DynamicResource RefreshMicrophones}" Click="OnRefreshMicrophonesClick">
+                                    <ui:SymbolIcon Style="{StaticResource ButtonSymbolIcon}" Symbol="ArrowClockwise20" FontSize="18"/>
+                                </Button>
+                            </Grid>
+                            <Button x:Name="RecoverRecordingButton" Click="OnRecoverRecordingClick" HorizontalAlignment="Left"
+                                    Margin="0,8,0,0" Content="{DynamicResource SaveRecoveredRecording}" Visibility="Collapsed"/>
+                            <TextBlock Visibility="{DynamicResource InterfaceDescriptionsVisibility}" Text="{DynamicResource RecordingSaveHint}" Style="{StaticResource SecondaryText}" Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem x:Name="StreamingTab" Header="{DynamicResource StreamTab}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource SectionCard}">
+                        <StackPanel Grid.IsSharedSizeScope="True">
+                            <TextBlock Text="{DynamicResource StreamConnectionSection}" Style="{StaticResource OutputSectionHeading}"/>
+                            <TextBlock Text="{DynamicResource StreamProtocol}" Style="{StaticResource DetailLabel}" Margin="0,0,0,4"/>
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                <ComboBox AutomationProperties.Name="{DynamicResource StreamProtocol}" x:Name="StreamProtocolBox" SelectedIndex="0"
+                                          SelectionChanged="OnStreamProtocolChanged">
+                                    <ComboBoxItem x:Name="RtmpProtocolItem" Content="RTMP"
+                                                  IsEnabled="{Binding DataContext.CanStreamRtmp, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <ComboBoxItem x:Name="SrtProtocolItem" Content="SRT"
+                                                  IsEnabled="{Binding DataContext.CanStreamSrt, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <ComboBoxItem x:Name="WhipProtocolItem" Content="WebRTC / WHIP"
+                                                  IsEnabled="{Binding DataContext.CanStreamWhip, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                </ComboBox>
+                            </Grid>
+                            <TextBlock x:Name="StreamAddressLabel" Text="{DynamicResource StreamRtmpAddress}" Style="{StaticResource DetailLabel}"/>
+                            <Grid>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                <TextBox AutomationProperties.Name="{DynamicResource StreamDestination}" x:Name="StreamDestinationBox" Style="{StaticResource OutputTextField}"/>
+                                <TextBlock x:Name="StreamAddressHint" Foreground="{DynamicResource MutedTextBrush}"
+                                           Margin="12,0,12,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                           TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding Text, ElementName=StreamDestinationBox}" Value=""/>
+                                                        <Condition Binding="{Binding IsKeyboardFocusWithin, ElementName=StreamDestinationBox}" Value="False"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <StackPanel x:Name="WhipAuthorizationFields" Visibility="Collapsed">
+                                <TextBlock Text="{DynamicResource StreamAuthorization}" Style="{StaticResource DetailLabel}"/>
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                    <TextBox AutomationProperties.Name="{DynamicResource StreamAuthorization}" x:Name="StreamAuthorizationBox" Style="{StaticResource OutputTextField}"/>
+                                </Grid>
+                            </StackPanel>
+                            <Border BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Margin="0,10,0,8"/>
+                            <TextBlock Text="{DynamicResource StreamPictureSection}" Style="{StaticResource OutputSectionHeading}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource OutputWidth}" Style="{StaticResource DetailLabel}"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                        <TextBox AutomationProperties.Name="{DynamicResource OutputWidth}" x:Name="StreamWidthBox" Style="{StaticResource OutputTextField}"/>
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{DynamicResource OutputHeight}" Style="{StaticResource DetailLabel}"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                        <TextBox AutomationProperties.Name="{DynamicResource OutputHeight}" x:Name="StreamHeightBox" Style="{StaticResource OutputTextField}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource OutputFps}" Style="{StaticResource DetailLabel}"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                        <TextBox AutomationProperties.Name="{DynamicResource OutputFps}" x:Name="StreamFpsBox">
+                                            <TextBox.Style>
+                                                <Style TargetType="TextBox" BasedOn="{StaticResource OutputTextField}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsChecked, ElementName=StreamInterpolateBox}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBox.Style>
+                                        </TextBox>
+                                        <TextBox AutomationProperties.Name="{DynamicResource OutputFps}" x:Name="InterpolatedStreamFpsBox" IsReadOnly="True">
+                                            <TextBox.Style>
+                                                <Style TargetType="TextBox" BasedOn="{StaticResource OutputTextField}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsChecked, ElementName=StreamInterpolateBox}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBox.Style>
+                                        </TextBox>
+                                    </Grid>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="{DynamicResource OutputBitrate}" Style="{StaticResource DetailLabel}"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                        <TextBox AutomationProperties.Name="{DynamicResource OutputBitrate}" x:Name="StreamBitrateBox" Style="{StaticResource OutputTextField}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox x:Name="StreamInterpolateBox" Margin="0,8,0,0" IsChecked="False"
+                                      Content="{DynamicResource StreamInterpolationMode}"/>
+                            <TextBlock x:Name="StreamInterpolationDescription" Style="{StaticResource SettingsDescription}"
+                                       Text="{DynamicResource StreamInterpolationDescription}" TextWrapping="Wrap"/>
+                            <Border BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Margin="0,10,0,8"/>
+                            <DockPanel>
+                                <TextBox x:Name="StreamOffsetBox" DockPanel.Dock="Right" Width="92" Margin="12,0,0,0"
+                                         Style="{StaticResource OutputTextField}" Text="0"
+                                         AutomationProperties.Name="{DynamicResource OutputAudioOffset}"/>
+                                <TextBlock Text="{DynamicResource OutputAudioOffset}" Style="{StaticResource BodyText}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock x:Name="StreamOffsetDescription" Style="{StaticResource SettingsDescription}"
+                                       Margin="0,4,0,0" TextWrapping="Wrap" Text="{DynamicResource OutputAudioOffsetDescription}"/>
+                            <Border BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Margin="0,10,0,8"/>
+                            <TextBlock Text="{DynamicResource StreamMicrophone}" Style="{StaticResource OutputSectionHeading}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                    <ComboBox AutomationProperties.Name="{DynamicResource StreamMicrophone}" x:Name="MicrophoneBox" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                              IsSynchronizedWithCurrentItem="False" IsEnabled="{Binding CanStartStreaming}"/>
+                                </Grid>
+                                <Button x:Name="RefreshMicrophonesButton" Grid.Column="1" Margin="8,0,0,0"
+                                        Style="{StaticResource IconButton}" ToolTip="{DynamicResource RefreshMicrophones}"
+                                        AutomationProperties.Name="{DynamicResource RefreshMicrophones}" Click="OnRefreshMicrophonesClick">
+                                    <ui:SymbolIcon Style="{StaticResource ButtonSymbolIcon}" Symbol="ArrowClockwise20" FontSize="18"/>
+                                </Button>
+                            </Grid>
+                            <TextBlock Visibility="{DynamicResource InterfaceDescriptionsVisibility}" Text="{DynamicResource StreamMicrophoneHint}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem x:Name="CameraTab" Header="{DynamicResource VirtualCameraTab}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Border Style="{StaticResource SectionCard}">
+                    <StackPanel Grid.IsSharedSizeScope="True">
+                        <TextBlock Text="{DynamicResource VirtualCameraTab}" Style="{StaticResource OutputSectionHeading}"/>
+                        <TextBlock x:Name="VirtualCameraState" Text="{Binding VirtualCameraStatusText}" Style="{StaticResource SecondaryText}"
+                                   TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                        <TextBlock Text="{Binding VirtualCameraSourceText}" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+                                    <Style.Triggers>
+                                        <Trigger Property="Text" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Grid Margin="0,8,0,0" IsEnabled="{Binding CanEditVirtualCameraFormat}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource ResolutionLabel}"
+                                           Style="{StaticResource DetailLabel}"/>
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                    <ComboBox AutomationProperties.Name="{DynamicResource ResolutionLabel}" x:Name="VirtualCameraResolutionBox">
+                                        <ComboBoxItem x:Name="VirtualCameraCurrentResolutionItem"
+                                                      Visibility="Collapsed"/>
+                                        <ComboBoxItem Content="1280 x 720" Tag="1280x720"/>
+                                        <ComboBoxItem Content="1920 x 1080" Tag="1920x1080"/>
+                                        <ComboBoxItem Content="720 x 1280" Tag="720x1280"/>
+                                        <ComboBoxItem Content="1088 x 1920" Tag="1088x1920"/>
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{DynamicResource OutputFps}"
+                                           Style="{StaticResource DetailLabel}"/>
+                                <Grid>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto" SharedSizeGroup="OutputFieldHeight"/></Grid.RowDefinitions>
+                                    <ComboBox AutomationProperties.Name="{DynamicResource OutputFps}" x:Name="VirtualCameraFpsBox">
+                                        <ComboBoxItem Content="30 fps" Tag="30"/>
+                                        <ComboBoxItem Content="60 fps" Tag="60"/>
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="VirtualCameraDescription" Visibility="{DynamicResource InterfaceDescriptionsVisibility}"
+                                   Text="{DynamicResource VirtualCameraUseHint}" TextWrapping="Wrap"
+                                   Style="{StaticResource SecondaryText}" Margin="0,12,0,0"/>
+                        <Button Content="{DynamicResource UninstallVirtualCamera}"
+                                Click="OnUninstallVirtualCameraClick"
+                                IsEnabled="{Binding CanUninstallVirtualCamera}"
+                                Visibility="{Binding VirtualCameraUninstallVisibility}"
+                                Style="{StaticResource ToolButton}" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <Border Grid.Row="3" Margin="0,12,0,0" Padding="0,12,0,0"
+                BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0">
+            <Grid x:Name="OutputFooter" SizeChanged="OnFooterSizeChanged">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <WrapPanel x:Name="OutputActions" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12,0,0,0">
+                <Button x:Name="StopAllOutputsButton" Content="{DynamicResource StopMediaOutput}" Click="OnStopAllClick"
+                        IsEnabled="False">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMediaOutputRunning}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button x:Name="DiscardRecordingButton" Content="{DynamicResource DiscardRecording}" Margin="8,0,0,0"
+                        Click="OnDiscardClick" IsEnabled="{Binding CanDiscardRecording}" Visibility="Collapsed"/>
+                <Button x:Name="StartRecordingButton" Content="{DynamicResource StartRecording}" Click="OnStartRecordingClick"
+                        IsEnabled="False" MinWidth="136" Margin="8,0,0,0" ToolTipService.ShowOnDisabled="True">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, ElementName=RecordingTab}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button x:Name="StartStreamingButton" Content="{DynamicResource StartStreaming}" Click="OnStartStreamingClick"
+                        IsEnabled="False" MinWidth="136" Margin="8,0,0,0" ToolTipService.ShowOnDisabled="True">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelected, ElementName=StreamingTab}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button x:Name="InstallVirtualCameraButton" Content="{Binding VirtualCameraInstallActionText}"
+                        Click="OnInstallVirtualCameraClick" IsEnabled="{Binding CanInstallVirtualCamera}"
+                        Style="{StaticResource PrimaryButton}" Visibility="Collapsed" Margin="8,0,0,0"/>
+                <Button x:Name="StartVirtualCameraButton" Content="{DynamicResource StartVirtualCamera}"
+                        Click="OnStartVirtualCameraClick" IsEnabled="False" Visibility="Collapsed" MinWidth="136"
+                        Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" ToolTipService.ShowOnDisabled="True"/>
+            </WrapPanel>
+            <StackPanel x:Name="OutputFeedback" VerticalAlignment="Center">
+                <TextBlock x:Name="OutputSourceHint" Visibility="Collapsed" Style="{StaticResource SecondaryText}"/>
+                <TextBlock x:Name="OutputStatusText" Text="{Binding MediaOutputStatus}" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite"
+                           Foreground="{DynamicResource MutedTextBrush}" FontSize="{DynamicResource CaptionFontSize}"/>
+                <TextBlock x:Name="FeedbackText" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" Foreground="{DynamicResource MutedTextBrush}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
+                            <Style.Triggers>
+                                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock x:Name="OutputCapabilityHint" Text="{Binding MediaOutputCapabilitiesText}"
+                           Visibility="Collapsed" Style="{StaticResource SecondaryText}"/>
+            </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</chrome:RoundedWindow>

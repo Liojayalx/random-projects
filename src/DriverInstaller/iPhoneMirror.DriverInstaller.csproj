@@ -1,0 +1,125 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- This WPF tool uses Win32 APIs, not WinRT projections. Avoid implicitly
+         shipping the unused 25 MB Windows SDK projection assembly. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>iPhoneMirror.Driver</AssemblyName>
+    <RootNamespace>IPhoneMirror.DriverInstaller</RootNamespace>
+    <Version>1.8.6-pre2</Version>
+    <AssemblyVersion>1.8.6.0</AssemblyVersion>
+    <FileVersion>1.8.6.0</FileVersion>
+    <Authors>RayrenSX</Authors>
+    <Product>Mirract Driver Manager</Product>
+    <AssemblyTitle>$(Product)</AssemblyTitle>
+    <Description>Standalone Apple USB and per-device capture driver manager for Mirract.</Description>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/RayrenSX/iPhoneMirror</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\App\Assets\mirract.ico</ApplicationIcon>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>en;zh-Hans;zh-Hant;ja;es</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <Compile Include="..\Shared\Networking\SegmentedHttpDownloader.cs"
+             Link="Networking\SegmentedHttpDownloader.cs" />
+    <Compile Include="..\Shared\Security\ElevationPathLock.cs"
+             Link="Security\ElevationPathLock.cs" />
+    <Compile Include="..\SharedUI\Services\ToolTipPresentation.cs" Link="Services\ToolTipPresentation.cs" />
+    <Compile Include="..\SharedUI\Services\WpfLayoutCompatibility.cs" Link="Services\WpfLayoutCompatibility.cs" />
+    <Compile Include="..\SharedUI\Services\AccessibilityAppearance.cs" Link="Services\AccessibilityAppearance.cs" />
+    <Compile Include="..\SharedUI\Services\SupportedUiCultures.cs" Link="Services\SupportedUiCultures.cs" />
+    <Compile Include="..\SharedUI\Services\WindowWorkAreaController.cs"
+             Link="Services\WindowWorkAreaController.cs" />
+    <Compile Include="..\SharedUI\Animations\SurfaceMotion.cs" Link="Animations\SurfaceMotion.cs" />
+    <Compile Include="..\SharedUI\Animations\ScrollBarMotion.cs" Link="Animations\ScrollBarMotion.cs" />
+    <Compile Include="..\SharedUI\Animations\PageTransition.cs"
+             Link="Animations\PageTransition.cs" />
+    <Compile Include="..\SharedUI\Controls\ModernButton.cs"
+             Link="Controls\ModernButton.cs" />
+    <Compile Include="..\SharedUI\Controls\ModernCard.cs"
+             Link="Controls\ModernCard.cs" />
+    <Compile Include="..\SharedUI\Controls\ModernDialog.cs"
+             Link="Controls\ModernDialog.cs" />
+    <Page Include="..\SharedUI\Themes\DesignTokens.xaml" Link="Themes\DesignTokens.xaml" />
+    <Page Include="..\SharedUI\Controls\Inputs.xaml" Link="Controls\Inputs.xaml" />
+    <Page Include="..\SharedUI\Controls\Buttons.xaml" Link="Controls\Buttons.xaml" />
+    <Compile Include="..\SharedUI\Controls\StatusAppearance.cs" Link="Controls\StatusAppearance.cs" />
+    <Compile Include="..\SharedUI\Controls\DialogKeyboard.cs" Link="Controls\DialogKeyboard.cs" />
+    <Compile Include="..\SharedUI\Controls\KeyboardFocusCue.cs" Link="Controls\KeyboardFocusCue.cs" />
+    <Compile Include="..\SharedUI\Controls\ComboBoxTextLayout.cs" Link="Controls\ComboBoxTextLayout.cs" />
+    <Compile Include="..\SharedUI\Controls\DialogViewport.cs" Link="Controls\DialogViewport.cs" />
+    <Compile Include="..\SharedUI\Controls\ResponsiveFieldRow.cs" Link="Controls\ResponsiveFieldRow.cs" />
+    <Compile Include="..\SharedUI\Controls\RoundedWindow.cs" Link="Controls\RoundedWindow.cs" />
+    <Page Include="..\SharedUI\Themes\LightTheme.xaml"
+          Link="Themes\LightTheme.xaml" />
+    <Page Include="..\SharedUI\Themes\DarkTheme.xaml"
+          Link="Themes\DarkTheme.xaml" />
+    <Page Include="..\SharedUI\Animations\ModernAnimations.xaml"
+          Link="Animations\ModernAnimations.xaml" />
+    <Page Include="..\SharedUI\Controls\ModernControls.xaml"
+          Link="Controls\ModernControls.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\App\Assets\mirract.ico">
+      <Link>Assets\mirract.ico</Link>
+    </Resource>
+    <Resource Include="..\App\Assets\mirract.png" Link="Assets\mirract.png" />
+    <Content Include="..\..\THIRD_PARTY_NOTICES.md">
+      <Link>THIRD_PARTY_NOTICES.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+    <EmbeddedResource Include="..\..\scripts\remove_selected_iphone_drivers.ps1"
+                      LogicalName="DriverCleanup.Script.ps1" />
+    <EmbeddedResource Include="Services\DriverElevation.Bootstrap.ps1"
+                      LogicalName="DriverElevation.Bootstrap.ps1" />
+    <Content Include="$(NuGetPackageRoot)wpf-ui\4.3.0\LICENSE.md"
+             Condition="Exists('$(NuGetPackageRoot)wpf-ui\4.3.0\LICENSE.md')">
+      <Link>licenses\WPF-UI-LICENSE.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+    <Content Include="$(NuGetPackageRoot)wpf-ui\4.3.0\ThirdPartyNotices.txt"
+             Condition="Exists('$(NuGetPackageRoot)wpf-ui\4.3.0\ThirdPartyNotices.txt')">
+      <Link>licenses\WPF-UI-ThirdPartyNotices.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+    <EmbeddedResource Include="Assets\libusb-win32-1.2.6.0\amd64\install-filter.exe"
+                      LogicalName="DriverPayload.amd64.install-filter.exe" />
+    <EmbeddedResource Include="Assets\libusb-win32-1.2.6.0\amd64\libusb0.sys"
+                      LogicalName="DriverPayload.amd64.libusb0.sys" />
+    <EmbeddedResource Include="Assets\libusb-win32-1.2.6.0\amd64\libusb0.dll"
+                      LogicalName="DriverPayload.amd64.libusb0.dll" />
+    <EmbeddedResource Include="Assets\libusb-win32-1.2.6.0\x86\libusb0_x86.dll"
+                      LogicalName="DriverPayload.x86.libusb0_x86.dll" />
+    <EmbeddedResource Include="Assets\libusb-win32-1.2.6.0\AUTHORS.txt"
+                      LogicalName="DriverPayload.licenses.AUTHORS.txt" />
+    <EmbeddedResource Include="Assets\libusb-win32-1.2.6.0\COPYING_GPL.txt"
+                      LogicalName="DriverPayload.licenses.COPYING_GPL.txt" />
+    <EmbeddedResource Include="Assets\libusb-win32-1.2.6.0\COPYING_LGPL.txt"
+                      LogicalName="DriverPayload.licenses.COPYING_LGPL.txt" />
+    <EmbeddedResource Include="Assets\libusb-win32-1.2.6.0\README.txt"
+                      LogicalName="DriverPayload.licenses.README.txt" />
+    <EmbeddedResource Include="Assets\libusb-win32-1.2.6.0\libusb-win32-src-1.2.6.0.zip"
+                      LogicalName="DriverPayload.source.libusb-win32-src-1.2.6.0.zip" />
+  </ItemGroup>
+</Project>
