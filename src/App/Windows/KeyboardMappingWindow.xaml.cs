@@ -201,6 +201,18 @@ public partial class KeyboardMappingWindow : IPhoneMirror.UI.Controls.RoundedWin
     }
     private void OnAddClick(object sender, RoutedEventArgs e) => Edit(null);
 
+    private PulsoEditorWindow? _pulsoEditor;
+
+    // Opens the built-in PULSO control editor; "Aplicar a Pulso" saves through this window.
+    private void OnOpenPulsoEditorClick(object sender, RoutedEventArgs e)
+    {
+        if (_pulsoEditor is not null) { _pulsoEditor.Activate(); return; }
+        if (IsEditing) return;
+        _pulsoEditor = new PulsoEditorWindow(() => _settings, next => Save(next, "pulso_editor_applied")) { Owner = this };
+        _pulsoEditor.Closed += (_, _) => _pulsoEditor = null;
+        _pulsoEditor.Show();
+    }
+
     // Loads a profile designed in the PULSO control editor into the native mapping.
     private void OnImportPulsoClick(object sender, RoutedEventArgs e)
     {

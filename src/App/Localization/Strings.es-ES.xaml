@@ -1464,6 +1464,9 @@
     <system:String x:Key="PulsoImportDone">Se importó «{0}»: {1} teclas, más la palanca y la cámara.</system:String>
     <system:String x:Key="PulsoImportSkipped">No importadas (botones del ratón o teclas de WASD): {0}</system:String>
     <system:String x:Key="PulsoImportInvalid">El archivo no es un perfil de Pulso válido.</system:String>
+    <system:String x:Key="PulsoEditorOpen">Editor PULSO</system:String>
+    <system:String x:Key="PulsoEditorTitle">Editor de controles PULSO</system:String>
+    <system:String x:Key="PulsoEditorUnavailable">El editor PULSO necesita Microsoft Edge WebView2 Runtime, incluido en Windows 11 y en Windows 10 actualizado. Instálalo desde Microsoft y vuelve a intentarlo. También puedes importar un perfil exportado.</system:String>
     <system:String x:Key="MappingEdit">Editar</system:String>
     <system:String x:Key="MappingDelete">Eliminar</system:String>
     <system:String x:Key="MappingDeleteConfirm">¿Eliminar el mapeo de {0}?</system:String>

@@ -1474,6 +1474,9 @@
     <system:String x:Key="PulsoImportDone">已匯入「{0}」：{1} 個按鍵映射以及搖桿和視角設定。</system:String>
     <system:String x:Key="PulsoImportSkipped">未匯入（滑鼠按鍵或 WASD 佔用的按鍵）：{0}</system:String>
     <system:String x:Key="PulsoImportInvalid">此檔案不是有效的 PULSO 設定檔。</system:String>
+    <system:String x:Key="PulsoEditorOpen">PULSO 編輯器</system:String>
+    <system:String x:Key="PulsoEditorTitle">PULSO 控制編輯器</system:String>
+    <system:String x:Key="PulsoEditorUnavailable">PULSO 編輯器需要 Microsoft Edge WebView2 Runtime（Windows 11 及最新 Windows 10 已內建）。請從 Microsoft 安裝後再試。仍可匯入已匯出的設定檔。</system:String>
     <system:String x:Key="MappingEdit">編輯</system:String>
     <system:String x:Key="MappingDelete">刪除</system:String>
     <system:String x:Key="MappingDeleteConfirm">刪除按鍵「{0}」的映射？</system:String>

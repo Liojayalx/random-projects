@@ -280,7 +280,7 @@ $('ratio').onclick=()=>{remember();ratio=profile.ratio=Math.abs(ratio-16/9)<.001
 $('visible').onclick=()=>{let hidden=stage.classList.toggle('hide');$('visible').innerHTML=ico(hidden?'off':'eye');pins.style.pointerEvents=hidden?'none':''};
 $('export').onclick=()=>{
  const a=document.createElement('a');a.download='Pulso_'+profile.name.replace(/[^\w-]+/g,'_')+'.json';
- a.href=URL.createObjectURL(new Blob([JSON.stringify({...profile,ratio},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(JSON.parse(exported()),null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
 };
 $('import').onclick=()=>$('jsonfile').click();
 $('jsonfile').onchange=async e=>{
@@ -306,6 +306,9 @@ let runGen=0,camDrag=null;
 function usbUI(){put('linkmsg','Editor de perfiles');put('subtitle','Perfil para Pulso.exe   /   iPhone · iOS 18')}
 $('connect').onclick=()=>$('usb').showModal();
 $('usbExport').onclick=()=>{$('usb').close();$('export').click()};
+// Dentro de Pulso.exe (WebView2) el perfil se aplica directamente al mapeo nativo.
+const host=window.chrome&&window.chrome.webview;
+const exported=()=>JSON.stringify({...profile,ratio});
 function ripple(x,y){
  let el=document.createElement('i');el.className='ripple';el.style.left=x*100+'%';el.style.top=y*100+'%';pins.append(el);setTimeout(()=>el.remove(),420)
 }
@@ -415,7 +418,7 @@ function renderMapping(){
  const o=opts(),stick=special('stick'),cam=special('cam');
  $('mapEnabled').checked=o.enabled;$('mapBlock').checked=o.block;$('mapWasd').checked=o.wasd;$('mapInvert').checked=o.invert;
  const st=$('mapStatus');st.className='mapstatus'+(o.enabled?' ok':' warn');
- st.textContent=o.enabled?'Activo: se aplicará al iPhone conectado en Pulso.exe al importar el perfil.':'Mapeo desactivado: las teclas no envían gestos.';
+ st.textContent=o.enabled?(host?'Activo: pulsa Aplicar a Pulso para usarlo con el iPhone conectado.':'Activo: se aplicará al iPhone conectado en Pulso.exe al importar el perfil.'):'Mapeo desactivado: las teclas no envían gestos.';
  $('wasdCard').classList.toggle('off',!o.wasd);
  put('stickPos',stick?'X '+Math.round(stick.x*100)+'%   Y '+Math.round(stick.y*100)+'%':'Sin palanca');
  put('camPos',cam?'X '+Math.round(cam.x*100)+'%   Y '+Math.round(cam.y*100)+'%':'Sin cámara');
@@ -464,5 +467,11 @@ stage.addEventListener('pointerdown',e=>{
 },true);
 window.addEventListener('keydown',e=>{if(picking&&e.key==='Escape'){e.preventDefault();endPick();$('mapping').showModal()}},true);
 sizeStage();render();usbUI();
+if(host){
+ put('connectlabel','Aplicar a Pulso');put('linkmsg','Dentro de Pulso');$('link').classList.add('on');
+ put('subtitle','iPhone · USB   /   Pulso.exe');
+ $('connect').onclick=()=>{$('connect').disabled=true;host.postMessage({type:'apply',profile:exported()})};
+ host.addEventListener('message',e=>{const m=e.data;if(!m||m.type!=='applied')return;$('connect').disabled=false;tell(m.text);put('linkmsg',m.ok?'Aplicado en Pulso':'No aplicado')});
+}
 
 </script></body></html>

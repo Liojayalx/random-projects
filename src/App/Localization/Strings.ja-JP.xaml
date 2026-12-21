@@ -1474,6 +1474,9 @@
     <system:String x:Key="PulsoImportDone">「{0}」を読み込みました: キー割り当て {1} 件とスティック・カメラ設定。</system:String>
     <system:String x:Key="PulsoImportSkipped">読み込まれなかった項目 (マウスボタンまたは WASD 用キー): {0}</system:String>
     <system:String x:Key="PulsoImportInvalid">このファイルは有効な PULSO プロファイルではありません。</system:String>
+    <system:String x:Key="PulsoEditorOpen">PULSO エディター</system:String>
+    <system:String x:Key="PulsoEditorTitle">PULSO コントロールエディター</system:String>
+    <system:String x:Key="PulsoEditorUnavailable">PULSO エディターには Microsoft Edge WebView2 Runtime が必要です (Windows 11 と最新の Windows 10 に含まれています)。Microsoft からインストールしてから再試行してください。エクスポートしたプロファイルの読み込みは引き続き使えます。</system:String>
     <system:String x:Key="MappingEdit">編集</system:String>
     <system:String x:Key="MappingDelete">削除</system:String>
     <system:String x:Key="MappingDeleteConfirm">{0}の割り当てを削除しますか?</system:String>

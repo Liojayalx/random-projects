@@ -104,6 +104,15 @@ implementation source is copied into this repository.
 - License: MIT
 - Included license: `src/Core/tests/fixtures/quicktime_video_hack/LICENSE`
 
+## Microsoft Edge WebView2 SDK 1.0.4402.50
+
+PULSO's built-in control editor is hosted with the
+[Microsoft.Web.WebView2](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4402.50)
+SDK (`Microsoft.Web.WebView2.Core`, `.Wpf` and `WebView2Loader.dll`), copyright
+Microsoft Corporation, under the BSD-3-Clause license shown on the package page.
+The WebView2 Runtime itself is part of Windows 11 and current Windows 10 and is not
+redistributed.
+
 ## libusb 1.0.29
 
 `third_party/libusb/` contains the public headers, x64 runtime DLL and import

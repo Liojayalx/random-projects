@@ -97,6 +97,7 @@
     <PackageReference Include="Markdig" Version="1.3.2" />
     <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="4.0.2" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
   </ItemGroup>
 
   <Target Name="ValidateUsbTouchBridgePayload" BeforeTargets="PrepareForBuild">
@@ -177,6 +178,7 @@
     <EmbeddedResource Include="Assets\Donation\alipay.png" LogicalName="IPhoneMirror.App.Donation.alipay.png" />
     <EmbeddedResource Include="Assets\Donation\paypal.png" LogicalName="IPhoneMirror.App.Donation.paypal.png" />
     <EmbeddedResource Include="$(FrameComponentManifest)" LogicalName="IPhoneMirror.App.Components.FrameGeneration.json" />
+    <EmbeddedResource Include="..\..\pulso-editor\Pulso.html" LogicalName="IPhoneMirror.App.PulsoEditor.html" />
     <Content Include="native\iPhoneMirror.Core.dll" Condition="Exists('native\iPhoneMirror.Core.dll')">
       <Link>iPhoneMirror.Core.dll</Link>
       <TargetPath>iPhoneMirror.Core.dll</TargetPath>

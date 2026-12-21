@@ -29,7 +29,9 @@ The UxPlay AirPlay fallback is bundled (`-IncludeUxPlayRuntime`). The only remai
 
 `pulso-editor/Pulso.html` is PULSO's own control editor. It has the dark interface, the drag-to-place key layout, test mode and a **Mapeo de teclado** dialog with these settings: enable mapping, block mapped keys, WASD stick and mouse camera, click-to-set joystick and view centers, joystick radius, sensitivity, and invert vertical axis. The editor only designs profiles. It no longer talks to Mirract and needs no key or local server.
 
-To use a profile, select **Exportar perfil** in the editor. Then, in `Pulso.exe`, open **Settings → Control → Keyboard mapping → Import PULSO profile**. The app converts the profile into its native mapping (`src/App/Services/PulsoProfileImport.cs`) and sends the gestures over USB with real multitouch. Mouse-button bindings (M1/M2) are not imported: the app's mapping supports keyboard keys only. Clicking the preview already taps the phone.
+The editor is built into `Pulso.exe`. Open **Settings → Control → Keyboard mapping → PULSO editor**. It runs in its own window (Microsoft WebView2, not a browser), loaded from a copy embedded in the executable and served from a private virtual host with no network or local server. **Aplicar a Pulso** applies the profile directly to the native mapping. If the WebView2 Runtime is missing, which is rare on Windows 10 and 11, PULSO says so, and the import path below still works.
+
+Outside the app, you can also select **Exportar perfil** in the editor. Then, in `Pulso.exe`, open **Settings → Control → Keyboard mapping → Import PULSO profile**. The app converts the profile into its native mapping (`src/App/Services/PulsoProfileImport.cs`) and sends the gestures over USB with real multitouch. Mouse-button bindings (M1/M2) are not imported: the app's mapping supports keyboard keys only. Clicking the preview already taps the phone.
 
 ## How it works
 
