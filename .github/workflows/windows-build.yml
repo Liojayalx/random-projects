@@ -128,6 +128,8 @@ jobs:
           dotnet $assembly --pulso-editor $out
           if ($LASTEXITCODE -ne 0) { throw "PULSO editor test failed: $LASTEXITCODE" }
           Get-Content (Join-Path $out 'result.txt')
+          dotnet $assembly --automation-api
+          if ($LASTEXITCODE -ne 0) { throw "PULSO no-API test failed: $LASTEXITCODE" }
 
       - name: Upload PULSO editor screenshots
         if: always()
