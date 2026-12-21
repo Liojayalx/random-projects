@@ -200,10 +200,6 @@ internal static partial class Program
             RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
             if (args is ["--audio-only-output-guards"])
                 return RunAudioOnlyOutputGuardTests();
-            if (args is ["--automation-lifecycle"])
-                return RunAutomationLifecycleTests();
-            if (args is ["--automation-lifecycle-long-startup"])
-                return RunAutomationLifecycleTests(verifyLongStartup: true);
             if (args is ["--device-control-live", var liveBridge, var liveUdid, var liveMode])
                 return RunDeviceControlLive(liveBridge, liveUdid, liveMode);
             if (args is ["--device-control-hold-live", var holdBridge, var holdUdid, var holdMode, var holdSeconds])
@@ -225,7 +221,7 @@ internal static partial class Program
             if (args is ["--control-error-presentation"])
                 return RunControlErrorPresentationTests();
             if (args is ["--automation-api"])
-                return RunAutomationApiTests();
+                return RunPulsoNoAutomationApiTests();
             if (args is ["--screenshot-benchmark", var screenshotFixture])
                 return RunScreenshotBenchmark(screenshotFixture);
             if (args is ["--coredevice-replay", var mediaRecording])
@@ -251,8 +247,6 @@ internal static partial class Program
                 return RunDeviceHubPlacementTests(deviceHubPlacementOutput);
             if (args is ["--device-hub-ui", var hubOutput])
                 return RunDeviceHubSidebarTests(hubOutput);
-            if (args is ["--automation-settings", var automationOutput])
-                return RunAutomationSettingsTests(automationOutput);
             if (args is ["--setup-tools", var toolsOutput])
                 return RunSetupToolsTests(toolsOutput);
             if (args is ["--bluetooth-setup-cancellation", var bluetoothSetupOutput])
@@ -591,7 +585,6 @@ internal static partial class Program
             TestGridStarSizeBoundaries();
             TestGridMixedDefinitions();
             TestCoreDevicePipe();
-            RunAutomationApiTests();
             RunInteractionRegressionTests();
             TestWheelCancellationState();
             TestUsbPasteKeyboardState();
