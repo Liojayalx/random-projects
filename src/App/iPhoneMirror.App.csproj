@@ -46,6 +46,9 @@
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>true</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- Package XML docs (e.g. WebView2) are not part of the shipped runtime. -->
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+    <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <PublishTrimmed>false</PublishTrimmed>
     <UsbBridgeRoot Condition="'$(UsbBridgeRoot)' == ''">$(MSBuildProjectDirectory)\..\..\dist</UsbBridgeRoot>
