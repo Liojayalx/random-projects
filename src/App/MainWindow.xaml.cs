@@ -3178,6 +3178,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         e.Cancel = true;
         if (_shutdownStarted) return;
         if (TryCloseMainWindowToTray()) return;
+        // With the PULSO window open, this workspace is the advanced view: hide it instead of quitting.
+        if (_pulsoHub is not null && !_exitRequested) { Hide(); ShowInTaskbar = false; return; }
         Action resumeClose = _exitRequested ? ExitApplication : Close;
         if (Application.Current is not App { IsSystemSessionEnding: true } &&
             _mappingWindow?.TryCloseEditor(resumeClose) == false) return;

@@ -20,13 +20,15 @@ internal sealed class PulsoEditorWindow : Window
     private static readonly Uri Start = new($"https://{Host}/Pulso.html");
     private readonly Func<KeyboardMappingSettings> _current;
     private readonly Func<KeyboardMappingSettings, string?> _apply;
+    private readonly Func<string, JsonElement, Task<object?>>? _command;
     internal event Action<bool, string>? Applied;
     internal WebView2 View => _view;
     private readonly WebView2 _view = new() { DefaultBackgroundColor = System.Drawing.Color.FromArgb(12, 14, 18) };
 
-    internal PulsoEditorWindow(Func<KeyboardMappingSettings> current, Func<KeyboardMappingSettings, string?> apply)
+    internal PulsoEditorWindow(Func<KeyboardMappingSettings> current, Func<KeyboardMappingSettings, string?> apply,
+        Func<string, JsonElement, Task<object?>>? command = null)
     {
-        (_current, _apply) = (current, apply);
+        (_current, _apply, _command) = (current, apply, command);
         Title = LocalizationService.Get("PulsoEditorTitle");
         Width = 1280;
         Height = 820;
@@ -87,6 +89,13 @@ internal sealed class PulsoEditorWindow : Window
         try
         {
             using var message = JsonDocument.Parse(e.WebMessageAsJson);
+            if (message.RootElement.ValueKind == JsonValueKind.Object && _command is not null &&
+                message.RootElement.TryGetProperty("type", out var command) && command.GetString() is { } name && name != "apply" &&
+                message.RootElement.TryGetProperty("rid", out var rid) && rid.ValueKind == JsonValueKind.Number)
+            {
+                _ = RunCommandAsync(name, message.RootElement.Clone(), rid.GetInt32());
+                return;
+            }
             if (message.RootElement.ValueKind != JsonValueKind.Object ||
                 !message.RootElement.TryGetProperty("type", out var type) || type.GetString() != "apply" ||
                 !message.RootElement.TryGetProperty("profile", out var profile) || profile.ValueKind != JsonValueKind.String)
@@ -106,5 +115,20 @@ internal sealed class PulsoEditorWindow : Window
         }
         _view.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { type = "applied", ok, text }));
         Applied?.Invoke(ok, text);
+    }
+
+    private async Task RunCommandAsync(string name, JsonElement message, int rid)
+    {
+        object reply;
+        try
+        {
+            reply = new { type = "reply", rid, ok = true, data = await _command!(name, message) };
+        }
+        catch (Exception error)
+        {
+            DiagnosticLogger.Warning("pulso_editor", "command_failed", ("command", name), ("type", error.GetType().Name));
+            reply = new { type = "reply", rid, ok = false, error = error is InvalidDataException ? LocalizationService.Get("PulsoImportInvalid") : error.Message };
+        }
+        _view.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(reply));
     }
 }

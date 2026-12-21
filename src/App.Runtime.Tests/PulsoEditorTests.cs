@@ -39,7 +39,7 @@ internal static partial class Program
             window.Show();
             Until(() => window.View.CoreWebView2 is not null, "WebView2 did not initialize (runtime missing?)");
             Until(() => Script("document.readyState") == "complete" &&
-                        Script("document.getElementById('connectlabel')?.textContent ?? ''") == "Aplicar a Pulso",
+                        Script("String(!document.getElementById('applyBtn').hidden)") == "true",
                 "PULSO editor page did not load inside the app");
             var source = window.View.Source?.AbsoluteUri ?? "";
             if (source != "https://pulso.editor/Pulso.html") throw new InvalidOperationException("Unexpected editor URL: " + source);
@@ -49,12 +49,12 @@ internal static partial class Program
             AdvanceDispatcher(TimeSpan.FromMilliseconds(400));
             using (var shot = File.Create(Path.Combine(output, "pulso-editor-mapping.png")))
                 Wait(window.View.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, shot).ContinueWith(_ => true), "screenshot");
-            Script("document.getElementById('mapping').close(); document.getElementById('connect').click(); 'ok'");
+            Script("document.getElementById('mapping').close(); document.getElementById('applyBtn').click(); 'ok'");
             Until(() => applied is not null, "Aplicar a Pulso did not reach the app");
             if (applied is not { Ok: true }) throw new InvalidOperationException("Apply failed: " + applied?.Text);
             if (saved is not { Enabled: true, SuppressOriginalKey: true } || !saved.Game.Enabled || saved.Mappings.Count != 5)
                 throw new InvalidOperationException($"Unexpected mapping: enabled={saved.Enabled} game={saved.Game} keys={saved.Mappings.Count}");
-            Until(() => Script("document.getElementById('linkmsg').textContent") == "Aplicado en Pulso", "editor did not show the result");
+            Until(() => Script("String(!document.getElementById('applyBtn').disabled)") == "true", "editor did not show the result");
             using (var shot = File.Create(Path.Combine(output, "pulso-editor-applied.png")))
                 Wait(window.View.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, shot).ContinueWith(_ => true), "screenshot");
             File.WriteAllText(Path.Combine(output, "result.txt"),

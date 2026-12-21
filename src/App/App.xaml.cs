@@ -227,7 +227,10 @@ public partial class App : Application
         var startProjection = false;
         if (MainWindow is MainWindow setupWindow && !LaunchOptions.Enabled && new FirstRunSetupStore().Load().ShouldOpen)
             startProjection = setupWindow.ShowFirstRunSetup();
-        if (MainWindow is MainWindow { IsTrayMode: true } trayWindow)
+        // PULSO opens on its game control screen; the workspace runs hidden behind it.
+        if (MainWindow is MainWindow pulsoWindow && !LaunchOptions.Enabled)
+            pulsoWindow.ShowPulsoHub();
+        else if (MainWindow is MainWindow { IsTrayMode: true } trayWindow)
             trayWindow.StartInTray();
         else
             MainWindow?.Show();

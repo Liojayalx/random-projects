@@ -48,11 +48,11 @@ input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input
 <body>
 <header class="top"><div class="spread">
  <div class="flex"><div class="brand"><svg viewBox="0 0 40 40" fill="none"><path fill="currentColor" d="M1 24 13 5h21l5 8-9 14H17l5-8h4l4-6H17L6 31zM8 35l9-14h6l-9 14z"/></svg>PULSO</div><span class="by">Editor de controles</span></div>
- <div class="tools"><span id="link" class="pill"><i class="dot"></i><span id="linkmsg">Sin conexión</span></span><button id="mapbtn" class="light"><i data-i="keyboard"></i>Mapeo de teclado</button><button id="connect" class="light"><i data-i="usb"></i><span id="connectlabel">Usar en Pulso</span></button><button class="plain ic" id="help" aria-label="Ayuda" title="Ayuda"><i data-i="help"></i></button></div>
+ <div class="tools"><span id="link" class="pill"><i class="dot"></i><span id="linkmsg">Sin conexión</span></span><button id="mapbtn" class="light"><i data-i="keyboard"></i>Mapeo de teclado</button><button id="connect" class="light"><i data-i="usb"></i><span id="connectlabel">Usar en Pulso</span></button><button id="advanced" class="plain small" hidden><i data-i="cycle"></i>Avanzado</button><button class="plain ic" id="help" aria-label="Ayuda" title="Ayuda"><i data-i="help"></i></button></div>
 </div></header>
 <main class="container">
  <div class="titleline"><div><div class="flex"><h1 id="profileName">Free Fire</h1><button class="ic plain edit-only" id="rename" title="Editar nombre del perfil" aria-label="Cambiar nombre del perfil"><i data-i="pen"></i></button></div><p class="sub" id="subtitle">iPhone · iOS 18 &nbsp; / &nbsp; Perfil de ejemplo</p></div>
- <div class="tools edit-only"><button id="import" class="light"><i data-i="upload"></i>Importar</button><button id="export" class="light"><i data-i="download"></i>Exportar</button><button class="primary" id="test"><i data-i="play"></i>Probar</button></div>
+ <div class="tools edit-only"><button id="import" class="light"><i data-i="upload"></i>Importar</button><button id="export" class="light"><i data-i="download"></i>Exportar</button><button id="applyBtn" class="light" hidden><i data-i="shield"></i>Aplicar</button><button class="primary" id="test"><i data-i="play"></i>Probar</button><button class="primary" id="play" hidden><i data-i="phone"></i>Jugar</button></div>
  <button id="end" class="primary" hidden><i data-i="stop"></i>Salir · Esc</button></div>
  <div class="workspace">
   <section>
@@ -84,6 +84,12 @@ input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input
 </main>
 <input type="file" hidden id="imagefile" accept="image/jpeg,image/png,image/webp"><input type="file" hidden id="jsonfile" accept=".json,application/json">
 <div id="flash" role="status" hidden></div>
+<dialog id="devices" aria-labelledby="devh">
+ <div class="keyrow"><h2 id="devh">Conectar iPhone</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
+ <p>Conecta el iPhone por USB, desbloquéalo y toca <b>Confiar</b>. Para enviar toques, iOS 18 necesita el <b>Modo desarrollador</b> activado.</p>
+ <div id="devlist" class="keylist"></div>
+ <p id="deverror" class="warn" role="alert"></p>
+</dialog>
 <dialog id="usb" aria-labelledby="usbh">
  <div class="keyrow"><h2 id="usbh">Usar este perfil en Pulso</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
  <ol><li>Pulsa <b>Exportar perfil</b> para guardar el archivo .json.</li><li>Abre <b>Pulso.exe</b>, conecta el iPhone por USB, desbloquéalo y toca <b>Confiar</b>. Después pulsa <b>Iniciar duplicación</b>.</li><li>Pulsa <b>Wired control</b>. En iOS 18 tienes que activar el <b>Modo desarrollador</b> en el iPhone.</li><li>En <b>Ajustes → Control → Mapeo de teclado</b>, pulsa <b>Importar perfil de Pulso</b> y elige el archivo.</li></ol>
@@ -418,7 +424,7 @@ function renderMapping(){
  const o=opts(),stick=special('stick'),cam=special('cam');
  $('mapEnabled').checked=o.enabled;$('mapBlock').checked=o.block;$('mapWasd').checked=o.wasd;$('mapInvert').checked=o.invert;
  const st=$('mapStatus');st.className='mapstatus'+(o.enabled?' ok':' warn');
- st.textContent=o.enabled?(host?'Activo: pulsa Aplicar a Pulso para usarlo con el iPhone conectado.':'Activo: se aplicará al iPhone conectado en Pulso.exe al importar el perfil.'):'Mapeo desactivado: las teclas no envían gestos.';
+ st.textContent=o.enabled?(host?'Activo: conecta el iPhone y pulsa Jugar.':'Activo: se aplicará al iPhone conectado en Pulso.exe al importar el perfil.'):'Mapeo desactivado: las teclas no envían gestos.';
  $('wasdCard').classList.toggle('off',!o.wasd);
  put('stickPos',stick?'X '+Math.round(stick.x*100)+'%   Y '+Math.round(stick.y*100)+'%':'Sin palanca');
  put('camPos',cam?'X '+Math.round(cam.x*100)+'%   Y '+Math.round(cam.y*100)+'%':'Sin cámara');
@@ -468,10 +474,59 @@ stage.addEventListener('pointerdown',e=>{
 window.addEventListener('keydown',e=>{if(picking&&e.key==='Escape'){e.preventDefault();endPick();$('mapping').showModal()}},true);
 sizeStage();render();usbUI();
 if(host){
- put('connectlabel','Aplicar a Pulso');put('linkmsg','Dentro de Pulso');$('link').classList.add('on');
- put('subtitle','iPhone · USB   /   Pulso.exe');
- $('connect').onclick=()=>{$('connect').disabled=true;host.postMessage({type:'apply',profile:exported()})};
- host.addEventListener('message',e=>{const m=e.data;if(!m||m.type!=='applied')return;$('connect').disabled=false;tell(m.text);put('linkmsg',m.ok?'Aplicado en Pulso':'No aplicado')});
+ let rid=0,device=null,frameGen=0,lastState=[];const pending=new Map();
+ const call=(type,data={})=>new Promise((res,rej)=>{const id=++rid;pending.set(id,{res,rej});host.postMessage({type,rid:id,...data});
+  setTimeout(()=>{if(pending.delete(id))rej(Error('Pulso no respondió.'))},95000)});
+ host.addEventListener('message',e=>{const m=e.data;if(!m)return;
+  if(m.type==='reply'&&pending.has(m.rid)){const p=pending.get(m.rid);pending.delete(m.rid);m.ok?p.res(m.data):p.rej(Error(m.error||'Error'));return}
+  if(m.type==='applied'){$('applyBtn').disabled=false;tell(m.text)}});
+ show('applyBtn');show('advanced');put('connectlabel','Conectar iPhone');put('subtitle','iPhone · USB   /   Pulso');
+ $('applyBtn').onclick=()=>{$('applyBtn').disabled=true;host.postMessage({type:'apply',profile:exported()})};
+ $('advanced').onclick=()=>call('advanced').catch(e=>tell(e.message));
+ function pill(){
+  const usb=lastState.filter(d=>d.usb);
+  $('link').classList.toggle('on',!!device||usb.length>0);
+  put('linkmsg',device?'USB · '+device.name+(device.control?'':' · solo vista'):usb.length?'iPhone detectado':'Sin detectar por USB');
+ }
+ async function poll(){try{lastState=(await call('state')).devices;pill();if($('devices').open)list()}catch{}setTimeout(poll,2500)}
+ function list(){
+  const box=$('devlist');box.replaceChildren();
+  if(!lastState.length){const e=document.createElement('p');e.className='empty';e.textContent='Esperando un iPhone por USB…';box.append(e);return}
+  for(const d of lastState){
+   const row=document.createElement('div');row.className='maprow';
+   row.innerHTML='<span class="text"></span><span class="gesture"></span><button class="primary small">Conectar</button>';
+   row.querySelector('.text').textContent=d.name;row.querySelector('.gesture').textContent=d.usb?(d.ready?'USB':'USB · confía en este PC'):'Wi-Fi';
+   const b=row.querySelector('button');b.disabled=!d.ready;b.onclick=()=>connect(d,b);box.append(row)
+  }
+ }
+ async function connect(d,b){
+  put('deverror','');b.disabled=true;b.textContent='Conectando…';
+  try{
+   const r=await call('connect',{id:d.id});device={id:d.id,name:r.name,control:r.control};
+   $('devices').close();if(r.message)tell(r.message);else tell('iPhone conectado. Coloca tus teclas sobre la pantalla y pulsa Jugar.');
+   show('play');pill();frames(++frameGen)
+  }catch(e){put('deverror',e.message);b.disabled=false;b.textContent='Conectar'}
+ }
+ async function frames(gen){
+  if(gen!==frameGen||!device)return;
+  try{
+   if(document.visibilityState==='visible'&&mode==='edit'){
+    const f=await call('frame',{id:device.id});
+    if(gen!==frameGen)return;
+    if(f.data){const ar=f.width/f.height;const first=source!=='usb';source='usb';put('source','USB · '+f.width+' × '+f.height);
+     setPhoto(f.data);if(first||Math.abs(ar-ratio)>.01){ratio=ar;sizeStage();render()}}
+   }
+  }catch(e){device=null;show('play',false);pill();grid();tell(e.message);return}
+  setTimeout(()=>frames(gen),150)
+ }
+ $('connect').onclick=()=>{put('deverror','');list();$('devices').showModal()};
+ $('play').onclick=async()=>{
+  if(!device)return;$('play').disabled=true;
+  try{const r=await call('play',{id:device.id,profile:exported()});
+   tell('Ventana de juego abierta: haz clic en ella y usa tus teclas.'+(r.skipped.length?' Sin importar: '+r.skipped.join(', '):''))}
+  catch(e){tell(e.message)}finally{$('play').disabled=false}
+ };
+ poll();
 }
 
 </script></body></html>
