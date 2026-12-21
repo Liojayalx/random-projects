@@ -13,6 +13,9 @@ internal static class FrameComponents
     internal static bool OfflineOnly => false;
     internal static string CacheRoot => Path.Combine(UpdateSettingsStore.UserDataDirectory, "Components", "FrameGeneration");
 #endif
+    // PULSO never downloads vendor frame-generation binaries (DLSS/FSR redistribution terms
+    // need review); the optional component installs only from a verified local archive.
+    internal static bool LocalInstallOnly => true;
     internal static ComponentDescriptor Package { get; } = ReadPackage();
 
     private static ComponentDescriptor ReadPackage()
@@ -54,7 +57,7 @@ internal static class FrameComponents
             if (offlinePackage is null)
             {
                 // Experimental builds use only a separately supplied, pinned archive.
-                if (OfflineOnly) throw new FileNotFoundException("Missing offline frame generation archive.", Package.Name);
+                if (OfflineOnly || LocalInstallOnly) throw new FileNotFoundException("Missing offline frame generation archive.", Package.Name);
                 var release = await client.ResolveFrameReleaseAsync(Package, allowMirrors, token);
                 ComponentCache.EnsureNoLinks(Path.Combine(cacheRoot, "Downloads", release.TagName));
                 var result = await client.DownloadAsync(release, progress, token, allowMirrors,

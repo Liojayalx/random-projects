@@ -23,7 +23,9 @@ Every push builds on `windows-latest`, runs the native (33 CTest) and managed te
 - The app starts and stays running. On a clean machine it opens the **First run setup** window.
 - It spawns no console processes and opens no loopback listener or port 17890.
 
-The UxPlay AirPlay fallback is bundled (`-IncludeUxPlayRuntime`). The only remaining optional download is GPU frame generation, a preview feature that is off by default. It is fetched as a hash-pinned ZIP from the upstream GitHub release and does not need Mirract installed.
+The UxPlay AirPlay fallback is bundled (`-IncludeUxPlayRuntime`). PULSO downloads nothing from Mirract. Optional GPU frame generation, a preview feature that is off by default, installs only from a verified archive that you place beside `Pulso.exe`. It contains NVIDIA DLSS and AMD FSR binaries whose redistribution terms PULSO does not assume.
+
+CI also opens the built-in PULSO editor in WebView2, presses **Aplicar a Pulso**, checks that the profile reaches the native mapping (5 keys plus WASD and camera), and uploads screenshots in the `Pulso-editor-test` artifact.
 
 ## PULSO control editor
 

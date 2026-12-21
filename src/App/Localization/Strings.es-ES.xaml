@@ -282,7 +282,7 @@
     <system:String x:Key="FrameDownloadButton">Descargar componentes de interpolación</system:String>
     <system:String x:Key="FrameDownloadDescription">Incluye ambos modelos RIFE, DLSS y FSR ({0} MiB). Se conservan al actualizar la aplicación.</system:String>
     <system:String x:Key="FrameOfflineInstallButton">Instalar componentes locales de interpolación</system:String>
-    <system:String x:Key="FrameOfflineInstallDescription">Coloca el archivo verificado {0} junto al ejecutable. Esta compilación experimental no descarga el paquete de componentes.</system:String>
+    <system:String x:Key="FrameOfflineInstallDescription">Coloca el archivo verificado {0} junto al ejecutable. PULSO no descarga este componente opcional.</system:String>
     <system:String x:Key="FrameDownloading">Descargando componentes… {0}%</system:String>
     <system:String x:Key="FrameDownloadFailed">Error de instalación. Comprueba la conexión y el espacio en disco e inténtalo de nuevo.</system:String>
     <system:String x:Key="InterpolationRifeLiteHelp">Modelo ligero de DirectML para frecuencias altas.</system:String>

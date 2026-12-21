@@ -204,7 +204,7 @@ internal static partial class Program
                     InteractionAssert(download.Visibility == Visibility.Visible &&
                         downloadHelp.Visibility == (hidden ? Visibility.Collapsed : Visibility.Visible) &&
                         (!hidden || downloadHelp.DesiredSize.Height == 0) &&
-                        (FrameComponents.OfflineOnly
+                        (FrameComponents.LocalInstallOnly
                             ? downloadHelp.Text.Contains(FrameComponents.Package.Name, StringComparison.Ordinal)
                             : downloadHelp.Text.Contains("MiB", StringComparison.Ordinal)),
                         "Both windows must retain the frame download action and collapse only its description.");

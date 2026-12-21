@@ -17,8 +17,8 @@ internal sealed partial class MainViewModel
 
     public Visibility FrameDownloadVisibility => _framesReady ? Visibility.Collapsed : Visibility.Visible;
     public string FrameDownloadAction => LocalizationService.Get(_frameDownload is not null ? "Cancel" :
-        FrameComponents.OfflineOnly ? "FrameOfflineInstallButton" : "FrameDownloadButton");
-    public string FrameDownloadDescription => FrameComponents.OfflineOnly
+        FrameComponents.LocalInstallOnly ? "FrameOfflineInstallButton" : "FrameDownloadButton");
+    public string FrameDownloadDescription => FrameComponents.LocalInstallOnly
         ? LocalizationService.Format("FrameOfflineInstallDescription", FrameComponents.Package.Name)
         : LocalizationService.Format("FrameDownloadDescription",
             (FrameComponents.Package.Size / 1048576d).ToString("0.0"));
@@ -49,7 +49,7 @@ internal sealed partial class MainViewModel
         using var request = CancellationTokenSource.CreateLinkedTokenSource(_shutdownCancellation.Token);
         _frameDownload = request;
         _framePercent = 0;
-        _frameStatusKey = download && !FrameComponents.OfflineOnly ? "FrameDownloading" : "VerifyingDownload";
+        _frameStatusKey = download && !FrameComponents.LocalInstallOnly ? "FrameDownloading" : "VerifyingDownload";
         NotifyFrameDownload();
         try
         {

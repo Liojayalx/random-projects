@@ -284,7 +284,7 @@
     <system:String x:Key="FrameDownloadButton">Download interpolation components</system:String>
     <system:String x:Key="FrameDownloadDescription">Includes both RIFE models, DLSS and FSR ({0} MiB). Components are kept across app updates.</system:String>
     <system:String x:Key="FrameOfflineInstallButton">Install local interpolation components</system:String>
-    <system:String x:Key="FrameOfflineInstallDescription">Place the verified {0} archive beside the executable. This experimental build does not download the component package.</system:String>
+    <system:String x:Key="FrameOfflineInstallDescription">Place the verified {0} archive beside the executable. PULSO does not download this optional component.</system:String>
     <system:String x:Key="FrameDownloading">Downloading components… {0}%</system:String>
     <system:String x:Key="FrameDownloadFailed">Installation failed. Check your connection and disk space, then try again.</system:String>
     <system:String x:Key="InterpolationRifeLiteHelp">Runs the lightweight DirectML model for high frame rates.</system:String>

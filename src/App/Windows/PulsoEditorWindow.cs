@@ -20,6 +20,8 @@ internal sealed class PulsoEditorWindow : Window
     private static readonly Uri Start = new($"https://{Host}/Pulso.html");
     private readonly Func<KeyboardMappingSettings> _current;
     private readonly Func<KeyboardMappingSettings, string?> _apply;
+    internal event Action<bool, string>? Applied;
+    internal WebView2 View => _view;
     private readonly WebView2 _view = new() { DefaultBackgroundColor = System.Drawing.Color.FromArgb(12, 14, 18) };
 
     internal PulsoEditorWindow(Func<KeyboardMappingSettings> current, Func<KeyboardMappingSettings, string?> apply)
@@ -103,5 +105,6 @@ internal sealed class PulsoEditorWindow : Window
             text = LocalizationService.Get("PulsoImportInvalid");
         }
         _view.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { type = "applied", ok, text }));
+        Applied?.Invoke(ok, text);
     }
 }

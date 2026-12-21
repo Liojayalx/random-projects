@@ -220,6 +220,8 @@ internal static partial class Program
                 return RunDdiStartupTests(ddiBridge);
             if (args is ["--control-error-presentation"])
                 return RunControlErrorPresentationTests();
+            if (args is ["--pulso-editor", var pulsoEditorOutput])
+                return RunPulsoEditorTests(pulsoEditorOutput);
             if (args is ["--automation-api"])
                 return RunPulsoNoAutomationApiTests();
             if (args is ["--screenshot-benchmark", var screenshotFixture])

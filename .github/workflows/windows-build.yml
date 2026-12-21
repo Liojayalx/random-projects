@@ -115,6 +115,29 @@ jobs:
         shell: pwsh
         run: ./scripts/test_control_lifecycle.ps1
 
+      - name: Open the built-in PULSO editor and apply a profile (WebView2)
+        shell: pwsh
+        run: |
+          $project = 'src/App.Runtime.Tests/IPhoneMirror.App.Runtime.Tests.csproj'
+          $assembly = (dotnet msbuild $project -nologo -p:Configuration=Release -getProperty:TargetPath).Trim()
+          if (-not (Test-Path -LiteralPath $assembly)) {
+            dotnet build $project --configuration Release -p:NuGetAudit=false
+            if ($LASTEXITCODE -ne 0) { throw 'Runtime test build failed.' }
+          }
+          $out = Join-Path $PWD 'outputs/pulso-editor-test'
+          dotnet $assembly --pulso-editor $out
+          if ($LASTEXITCODE -ne 0) { throw "PULSO editor test failed: $LASTEXITCODE" }
+          Get-Content (Join-Path $out 'result.txt')
+
+      - name: Upload PULSO editor screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Pulso-editor-test
+          path: outputs/pulso-editor-test/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Smoke-test Pulso.exe (GUI subsystem, bundle, starts, no loopback API listener)
         shell: pwsh
         run: |
