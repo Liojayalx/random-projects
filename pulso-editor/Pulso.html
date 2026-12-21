@@ -1,0 +1,588 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Pulso · Editor de controles</title><style>:root{color-scheme:dark;--bg:#0c0e12;--panel:#14171d;--l2:#1c2028;--line:#292e38;--mid:#a2aab9;--muted:#8a94a5;--fg:#f4f6fb;--lime:#c2fa69;--ice:#80c9ff;--orange:#ffcb87;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "Segoe UI Variable","Segoe UI",Arial,sans-serif}h1,h2,h3,p{margin:0}a{color:var(--lime)}svg{width:18px;height:18px;flex:none;vertical-align:middle}button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}button{border:1px solid var(--line);border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:37px;padding:0 14px;font-size:13px;font-weight:600;background:var(--l2);white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+button:hover{background:#2a303b}button:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+button svg{width:16px;height:16px}.primary{background:var(--lime);border-color:var(--lime);color:#142008}.primary:hover{background:#d7ff96}.light{background:transparent;color:#c4cbd7}.plain{background:none;border-color:transparent;color:var(--mid);padding:0 8px}.plain:hover{background:#22262e;color:white}.ic{padding:0;width:34px;min-height:34px;flex:none}.small{min-height:30px;font-size:12px;padding:0 10px}.red{color:#ff9c91}.warn{color:var(--orange)}
+input,select{background:#0f1116;border:1px solid #303643;border-radius:8px;padding:9px 10px;outline:none;min-width:0}input[type=range]{accent-color:var(--lime);padding:0;max-width:180px;width:100%}[hidden]{display:none!important}
+.top{border-bottom:1px solid #252933;background:#101217}.top>div,.container{max-width:1530px;margin:auto;padding:0 clamp(17px,3.2vw,54px)}
+.top>div,.flex,.titleline,.tools,.brand,.pill,.label,.foot,.source,.item,.status,.tabs,.keyrow{display:flex;align-items:center;gap:10px}.spread,.titleline,.foot,.item,.keyrow{justify-content:space-between}.top>div{height:69px}.brand{gap:11px;font-size:20px;letter-spacing:2px;font-weight:850;font-style:italic}.brand>svg{width:34px;height:34px;color:var(--lime)}.by{border-left:1px solid #343943;margin-left:8px;padding:3px 0 3px 18px;font-size:13px;color:var(--mid)}
+.pill{font-size:12px;color:#c9d1de;gap:8px;border:0;background:0 0}.dot{width:7px;height:7px;background:#7e8798;display:inline-block;border-radius:50%}.on .dot{background:var(--lime);box-shadow:0 0 10px #c2fa6950}.titleline{padding:27px 0 23px;flex-wrap:wrap}
+h1{font-size:clamp(25px,2.4vw,35px);letter-spacing:-.9px;font-weight:690;line-height:1.25;overflow-wrap:anywhere}h2{font-size:16px;letter-spacing:-.2px;font-weight:630}h3{font-size:14px;font-weight:600}.sub{font-size:13px;color:var(--mid);margin-top:5px}.caps{font:11px var(--mono);text-transform:uppercase;color:var(--muted);letter-spacing:1.15px}
+.titleline .tools button{min-height:41px}.titleline .primary{min-width:118px;font-size:14px}.workspace{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) clamp(290px,24vw,350px);gap:20px}.panel{border-radius:15px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.bar{padding:13px 17px;min-height:56px;gap:8px;flex-wrap:wrap}.source{gap:9px;font-weight:600;font-size:13px}.source svg{color:var(--muted)}.bar .tools{gap:5px}
+#zone{position:relative;display:grid;place-items:center;overflow:hidden;min-height:215px;background:#0c1017;border-block:1px solid var(--line);isolation:isolate}
+#stage{width:100%;aspect-ratio:19.5/9;position:relative;overflow:hidden;user-select:none;touch-action:none;outline:0;container-type:inline-size}
+#stage>*:not(#pins){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#board{background:#101c25}#photo{object-fit:fill}#pins{position:absolute;inset:0}.mark{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:grab;display:grid;place-items:center;z-index:2;padding:0;background:#101825dc;border:1.45px solid #cbd6e9be;box-shadow:0 2px 10px #0007,inset 0 0 0 3px #0a0f16aa;border-radius:50%;height:clamp(34px,5.2cqw,66px);width:clamp(34px,5.2cqw,66px);min-height:0;font:700 clamp(12px,1.8cqw,21px) var(--mono);color:#f4f9ff}
+.mark:hover{background:#354257}.mark.mouse{font-size:clamp(10px,1.35cqw,17px)}.mark.wide{border-radius:30px;width:auto;min-width:8cqw;padding:0 1.6cqw;font:600 clamp(10px,1.35cqw,15px) "Segoe UI",sans-serif}.mark.selected{color:var(--lime);border:2px solid var(--lime);box-shadow:0 0 0 5px #c2fa6921,0 0 27px #bcff5340;z-index:3}.mark.stick{border:1px dashed #becce5a6;background:#0b111961;box-shadow:inset 0 0 30px #0b111973;width:var(--diam);height:var(--diam);font-size:clamp(9px,1.45cqw,16px)}
+.stick b{width:32%;height:32%;display:grid;place-items:center;background:#101a29e8;border:1px solid #ccdcfba6;position:absolute;border-radius:32%}.stick b:nth-child(1){top:0%}.stick b:nth-child(2){left:0%}.stick b:nth-child(3){bottom:0%}.stick b:nth-child(4){right:0%}.stick i{position:absolute;width:21%;height:21%;background:#aabeec30;border:1px solid #a9bddc68;border-radius:100%}.stick.selected{border-color:var(--lime);box-shadow:0 0 0 5px #c2fa6912,inset 0 0 25px #c2fa6915}.stick.selected b{border-color:var(--lime);background:#152219}.mark.cam{border:1px dashed #98d5ffb5;color:#a8dcff;background:#0a1d2d8f;width:8.8cqw;height:8.8cqw;box-shadow:none}.mark.cam svg{width:3.6cqw;height:3.6cqw}.mark.cam.selected{border-color:var(--lime);color:var(--lime)}
+.mark.active:not(.stick),.stick b.active{background:var(--lime);border-color:var(--lime);color:#10200c;box-shadow:0 0 0 5px #c2fa6938,0 0 24px #c2fa6963}
+#stage.edit .mark:active{cursor:grabbing}#stage.run .mark{pointer-events:none}#stage.run{cursor:crosshair}#stage.run .mark:not(.active):not(.stick){opacity:.65}#stage.hide .mark{opacity:0!important}
+#stage .ripple{left:0;top:0;position:absolute;width:22px;height:22px;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--lime);background:#c2fa6966;z-index:5;pointer-events:none;animation:pop .4s ease forwards}@keyframes pop{to{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
+.foot{min-height:48px;padding:9px 18px;color:var(--mid);font-size:12px;gap:10px;flex-wrap:wrap}.foot svg{width:16px;height:16px;color:var(--lime)}.foot .flex{gap:7px}.coords{font:12px var(--mono);color:#aab4c3}.below{margin-top:15px}.editbox{padding:16px 19px}.editgrid{display:grid;grid-template-columns:minmax(100px,1.25fr) minmax(95px,1fr) minmax(106px,1fr) auto;align-items:end;gap:13px}.field{display:flex;flex-direction:column;gap:6px;color:var(--mid);font-size:12px}.field input,.field select,.field button{width:100%;font-size:13px;color:var(--fg);height:38px}.field button{justify-content:space-between}.field button svg{color:var(--mid)}
+#members{padding:8px 9px 10px;display:flex;flex-direction:column;gap:2px;max-height:58vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#38404b transparent}.aside .bar{border-bottom:1px solid var(--line);min-height:61px}.counter{font:12px var(--mono);color:#b6bfce;background:#242933;padding:2px 6px;border-radius:6px}.item{padding:10px 11px;min-height:46px;border-color:transparent;background:none;border-radius:8px;color:#dadfe8;width:100%;font-weight:500;font-size:13px;text-align:left}.item .text{flex:1;overflow:hidden;text-overflow:ellipsis}.item>svg{color:#8996a9;width:17px;height:17px}.item.sel{background:#212b21;border:1px solid #3a4b31;color:var(--lime)}.item.sel svg{color:var(--lime)}.item.used{background:#36492c;color:#cef88b}
+kbd{display:inline-flex;align-items:center;justify-content:center;border-radius:5px;min-width:26px;font:600 12px var(--mono);min-height:23px;padding:2px 7px;color:#d4dbe6;border:1px solid #3a4151;box-shadow:0 2px 0 #0c0e13;background:#252a34}.sel kbd,.used kbd{color:var(--lime);background:#25341c;border-color:#647f42}.aside .bottom{border-top:1px solid var(--line);display:flex;justify-content:space-between;padding:12px 14px}.status{font-size:12px;color:var(--mid);padding:14px 1px;gap:8px}.status svg{width:15px;height:15px;color:#8794a6}.status #saved{margin-left:auto;white-space:nowrap}
+.notice{background:#1f1b17;border:1px solid #453626;padding:14px 15px;border-radius:12px;color:#e7c598;line-height:1.5;font-size:13px;display:flex;align-items:flex-start;gap:10px}.notice svg{margin-top:1px}.notice a{color:#ffdcaf}.notice b{color:#ffdcaf}
+dialog{padding:23px;margin:auto;width:min(480px,94vw);max-height:90dvh;background:var(--panel);color:var(--fg);border:1px solid #383f4c;border-radius:17px;box-shadow:0 20px 75px #0008}dialog::backdrop{background:#05070bcc;backdrop-filter:blur(4px)}dialog h2{font-size:20px}dialog p,dialog ol{margin:13px 0;color:#bdc6d3;line-height:1.55}dialog ol{padding-left:20px}dialog li{margin-bottom:8px}dialog .tools{justify-content:flex-end;margin-top:20px}dialog .field{margin-top:14px}dialog .notice{margin-top:15px}dialog b{color:white}dialog .keyrow{gap:15px}dialog .flex input,dialog .flex select{flex:1;width:100%}#usberror{font-size:13px;color:var(--orange)}#flash{position:fixed;left:50%;bottom:24px;z-index:10;transform:translateX(-50%);font-size:14px;color:white;max-width:min(94vw,560px);background:#28313f;border:1px solid #506077;padding:12px 20px;box-shadow:0 15px 35px #0005;border-radius:12px}#captureKey{width:100%;font-size:17px;border:1px dashed #67764c;background:#202819;color:var(--lime);padding:19px}
+#runbar{display:flex;gap:11px;align-items:center;flex-wrap:wrap}#runbar .caps{color:var(--lime)}#runbar strong{font-size:15px}#runbar button{margin-left:auto}.playing .titleline{padding:15px 0}.playing .edit-only{display:none!important}.playing #pins{opacity:.83}.playing .mark.active{opacity:1}
+@media(min-width:1600px){.titleline{padding:34px 0 28px}.item{min-height:52px}}
+@media(max-width:1050px){.workspace{gap:14px;grid-template-columns:minmax(0,1fr) 260px}.editgrid{grid-template-columns:1fr 1fr}.editgrid>.red{justify-self:end}.by{display:none}.bar{padding:12px}.titleline .tools{gap:6px}.status{flex-wrap:wrap}.item{min-height:40px}.foot{padding:9px 13px}.foot .flex{flex:1}.titleline .tools button{padding:0 10px}}
+@media(max-width:800px){.workspace{grid-template-columns:minmax(0,1fr)}.titleline{padding:18px 0}.top>div{height:59px}.top .tools{gap:5px}.top .pill{display:none}.titleline .tools{flex-wrap:wrap}#members{display:grid;grid-template-columns:1fr 1fr;max-height:none}.status #saved{margin-left:0}.editgrid{gap:10px}.item{min-width:0}.mark{min-width:22px;min-height:22px;width:5.8cqw;height:5.8cqw;font-size:2cqw}.mark.wide,.mark.mouse{font-size:1.7cqw}.mark.stick{font-size:1.75cqw}#zone{min-height:auto}.top .brand{font-size:17px}.top .brand>svg{width:28px}.by{display:none}.notice{margin-bottom:15px}.bar .tools{flex-wrap:wrap}}
+@media(max-width:530px){.container,.top>div{padding-inline:12px}.titleline .tools{width:100%;justify-content:space-between}.titleline .primary{min-width:70px}.titleline button{font-size:12px!important}.bar{gap:8px;padding:11px}.source{font-size:12px}.item{font-size:12px;padding:8px 5px;gap:6px}.item svg{display:none}.foot .coords{display:none}.top .tools>.ic{width:25px}.foot .flex{font-size:11px}.titleline .tools button{padding:0 9px;gap:5px}#members{padding:7px 6px}.editbox{padding:13px}kbd{font-size:10px}.sub{font-size:12px}}
+
+#mapping{width:min(660px,95vw)}.card{background:var(--l2);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:14px}.card.off .pair{opacity:.45;pointer-events:none}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;font-size:14px;color:var(--fg);cursor:pointer}.toggle .flex{gap:12px}
+input[role=switch]{appearance:none;flex:none;width:44px;height:24px;min-width:44px;border-radius:12px;background:#0f1116;border:1px solid #4a5263;position:relative;cursor:pointer;padding:0;transition:background .15s,border-color .15s}
+input[role=switch]::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#9aa3b2;transition:transform .15s,background .15s}
+input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input[role=switch]:checked::after{transform:translateX(20px);background:#142008}
+#mapping .mapstatus{font-size:13px;color:var(--ice);margin:-6px 0 2px}#mapping .mapstatus.ok{color:var(--lime)}#mapping .mapstatus.warn{color:var(--orange)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding:10px 0 4px}.pick{width:100%;min-height:44px;font-weight:500}.pick.picking{border-color:var(--lime);color:var(--lime)}
+.coordline{font:12px var(--mono);color:var(--muted);text-align:center;margin:7px 0 6px}
+.slider{display:flex;flex-direction:column;gap:9px;font-size:13px;color:var(--fg);padding-top:6px}.slider .spread{display:flex;justify-content:space-between}.slider b{color:var(--lime);font-weight:600}.slider input[type=range]{max-width:none}
+.keylist{display:flex;flex-direction:column;gap:3px;padding:8px 0;max-height:min(30vh,250px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#38404b transparent}.empty{color:var(--muted);text-align:center;padding:18px 0;font-size:13px}
+.maprow{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 4px;border-radius:8px}.maprow:hover{background:#262b35}.maprow .text{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.maprow .gesture{font-size:12px;color:var(--muted)}
+.item.disabled{opacity:.45}.mark.disabled{display:none}
+@media(max-width:530px){.pair{grid-template-columns:1fr}}
+#zone{grid-template-columns:minmax(0,1fr)}.mark.stick b{padding:0}.mark.cam{padding:0}.item kbd{flex:none}#zone:fullscreen{background:#000}#zone:fullscreen #stage{max-height:100vh}
+</style></head>
+<body>
+<header class="top"><div class="spread">
+ <div class="flex"><div class="brand"><svg viewBox="0 0 40 40" fill="none"><path fill="currentColor" d="M1 24 13 5h21l5 8-9 14H17l5-8h4l4-6H17L6 31zM8 35l9-14h6l-9 14z"/></svg>PULSO</div><span class="by">Editor de controles</span></div>
+ <div class="tools"><span id="link" class="pill"><i class="dot"></i><span id="linkmsg">Sin conexión</span></span><button id="mapbtn" class="light"><i data-i="keyboard"></i>Mapeo de teclado</button><button id="connect" class="light"><i data-i="usb"></i><span id="connectlabel">Conectar iPhone</span></button><button class="plain ic" id="help" aria-label="Ayuda" title="Ayuda"><i data-i="help"></i></button></div>
+</div></header>
+<main class="container">
+ <div class="titleline"><div><div class="flex"><h1 id="profileName">Free Fire</h1><button class="ic plain edit-only" id="rename" title="Editar nombre del perfil" aria-label="Cambiar nombre del perfil"><i data-i="pen"></i></button></div><p class="sub" id="subtitle">iPhone · iOS 18 &nbsp; / &nbsp; Perfil de ejemplo</p></div>
+ <div class="tools edit-only"><button id="import" class="light"><i data-i="upload"></i>Importar</button><button id="export" class="light"><i data-i="download"></i>Exportar</button><button class="primary" id="test"><i data-i="play"></i>Probar</button><button id="live" hidden><i data-i="phone"></i>Control USB</button></div>
+ <button id="end" class="primary" hidden><i data-i="stop"></i>Salir · Esc</button></div>
+ <div class="workspace">
+  <section>
+   <div class="panel">
+    <div class="bar flex spread"><div class="source"><i data-i="landscape"></i><span id="source">Plantilla horizontal</span></div><div class="tools"><button class="plain small edit-only" id="ratio" title="Cambiar proporción"><span id="aspect">19.5 : 9</span><i data-i="cycle"></i></button><button class="small light edit-only" id="load"><i data-i="img"></i>Usar captura</button><button class="plain ic edit-only" id="clear" hidden title="Quitar captura" aria-label="Quitar captura"><i data-i="x"></i></button><button id="visible" title="Mostrar u ocultar controles" aria-label="Mostrar u ocultar controles" class="plain ic"><i data-i="eye"></i></button></div></div>
+    <div id="zone"><div id="stage" tabindex="0" class="edit" aria-label="Área de controles"><canvas id="board"></canvas><img id="photo" hidden alt="Pantalla de referencia"><div id="pins"></div></div></div>
+    <div class="foot"><span class="flex"><i data-i="move"></i><span id="hint">Arrastra cada tecla hasta el botón correspondiente.</span></span><div id="coords" class="coords"></div></div>
+   </div>
+   <div class="panel below editbox edit-only" id="editor">
+    <div class="editgrid">
+     <label class="field">Acción<input id="label" maxlength="26"></label>
+     <div class="field">Asignación<button id="assign"><span id="hotkey"></span><i data-i="keyboard"></i></button></div>
+     <label id="kindfield" class="field">Gesto<select id="kind"><option value="tap">Toque</option><option value="hold">Mantener</option></select></label>
+     <label id="distancefield" hidden class="field"><span id="distlabel">Radio</span><input id="distance" type="range" min="5" max="22" step="1"></label>
+     <button id="remove" title="Eliminar asignación" class="ic plain red" aria-label="Eliminar asignación"><i data-i="trash"></i></button>
+    </div>
+   </div>
+   <div id="run" class="panel below editbox" hidden><div id="runbar"><span class="caps" id="modetext">Prueba local</span><strong id="feedback">Pulsa una tecla</strong><button id="fullscreen" class="plain small"><i data-i="full"></i>Ampliar</button></div><p class="sub" id="runinstructions"></p></div>
+   <div class="status"><i data-i="shield"></i><span id="privacy">Las capturas se quedan en tu PC.</span><span id="saved">Guardado localmente</span></div>
+  </section>
+  <aside>
+   <div class="panel aside"><div class="bar flex spread"><div class="flex"><h2>Controles</h2><span id="count" class="counter"></span></div><button class="small edit-only" id="add"><i data-i="plus"></i>Añadir</button></div>
+    <div id="members"></div>
+    <div class="bottom edit-only"><button class="plain small" id="undo"><i data-i="undo"></i>Deshacer</button><button class="plain small" id="reset"><i data-i="cycle"></i>Restablecer</button></div>
+   </div>
+   <div class="notice below"><i data-i="info"></i><span><b>Antes de jugar</b><br>Garena puede suspender cuentas por herramientas externas no autorizadas. Usa la prueba local para editar sin enviar toques. <a href="https://ffsoporte.garena.com/hc/es-419/articles/360036064372" rel="noreferrer" target="_blank">Ver reglas</a></span></div>
+  </aside>
+ </div>
+</main>
+<input type="file" hidden id="imagefile" accept="image/jpeg,image/png,image/webp"><input type="file" hidden id="jsonfile" accept=".json,application/json">
+<div id="flash" role="status" hidden></div>
+<dialog id="usb">
+ <div class="keyrow"><h2>iPhone por USB</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
+ <p id="offline" hidden>Estás en el editor sin conexión. Para usar USB, extrae el ZIP y abre <b>Iniciar.cmd</b> en Windows con Python 3.10 o superior. Exporta antes tu perfil si lo editaste aquí.</p>
+ <div id="setup">
+ <ol><li>En tu PC de confianza, abre <a href="https://github.com/RayrenSX/iPhoneMirror" target="_blank" rel="noreferrer">Mirract</a> y conecta el iPhone con un cable de datos.</li><li>Inicia la duplicación USB. Para enviar gestos también hace falta <b>Wired control</b>. Consulta los requisitos y riesgos en la guía incluida.</li><li>En <b>About</b>, pulsa la versión cinco veces. Abre <b>Automation API</b>, activa el puerto local 17890 y pulsa <b>Apply</b>.</li></ol>
+ <div id="scanarea"><label class="field" for="secret">Clave local de Mirract</label><div class="flex"><input type="password" autocomplete="off" id="secret" placeholder="Pégala solo aquí"><button id="scan" class="primary">Buscar</button></div><p class="sub">Se usa en memoria y se borra al desconectar. Nunca la envíes por chat.</p></div>
+ <div id="choose" hidden><label class="field" for="devices">Fuente de Mirract</label><div class="flex"><select id="devices"></select><button class="primary" id="selectDevice">Ver pantalla</button></div></div>
+ <p id="usberror" role="alert"></p>
+ </div>
+ <div id="connected" hidden><p id="phoneinfo"></p><p>Pulso puede mostrar la pantalla y, si activas el control, enviar un gesto por vez. Para multitáctil usa el mapeo de Mirract por separado.</p><button class="red" id="disconnect">Desconectar y borrar clave</button></div>
+</dialog>
+<dialog id="mapping" aria-labelledby="maph">
+ <div class="keyrow"><h2 id="maph">Mapeo de teclado</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
+ <div class="card">
+  <label class="toggle"><span>Activar mapeo de teclado</span><input type="checkbox" role="switch" id="mapEnabled"></label>
+  <p id="mapStatus" class="mapstatus" role="status"></p>
+  <label class="toggle"><span>Bloquear la acción normal de Windows de las teclas mapeadas</span><input type="checkbox" role="switch" id="mapBlock"></label>
+ </div>
+ <div class="card" id="wasdCard">
+  <div class="toggle"><label for="mapWasd">Activar palanca WASD y cámara con ratón</label><div class="flex"><input type="checkbox" role="switch" id="mapWasd"><button id="mapReset" class="small">Restablecer</button></div></div>
+  <div class="pair">
+   <div><button id="pickStick" class="pick">Centro del joystick</button><div class="coordline" id="stickPos"></div></div>
+   <div><button id="pickCam" class="pick">Centro de la vista</button><div class="coordline" id="camPos"></div></div>
+   <label class="slider"><span class="spread"><span>Radio del joystick</span><b id="radiusVal"></b></span><input type="range" id="mapRadius" min="5" max="22" step="1"></label>
+   <label class="slider"><span class="spread"><span>Sensibilidad</span><b id="sensVal"></b></span><input type="range" id="mapSens" min="25" max="300" step="5"></label>
+  </div>
+  <label class="toggle"><span>Invertir eje vertical</span><input type="checkbox" role="switch" id="mapInvert"></label>
+ </div>
+ <div class="card"><div id="mapKeys" class="keylist"></div></div>
+ <div class="tools"><button data-dismiss>Cerrar</button><button class="primary" id="mapAdd"><i data-i="plus"></i>Agregar mapeo</button></div>
+</dialog>
+<dialog id="about">
+ <div class="keyrow"><h2>Cómo usar Pulso</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
+ <ol><li><b>Usar captura</b> coloca una imagen de tu pantalla debajo de los controles. Ajusta su posición arrastrándolos. Para más precisión, selecciona uno y usa las flechas.</li><li><b>Añadir</b> permite asignar una tecla o un clic. Cambia el gesto entre toque y mantener. Usa <b>Exportar</b> para copiar el perfil entre equipos.</li><li><b>Probar</b> solo muestra los gestos aquí. WASD mueve la palanca. Arrastra con el botón central del mouse para girar la cámara. Pulsa Esc para salir.</li><li><b>Conectar iPhone</b> necesita Mirract y el programa local incluido en el ZIP. Requiere Windows. Este modo experimental procesa un gesto por vez. Para movimiento continuo y cámara simultánea, consulta la guía incluida.</li></ol>
+ <p>El perfil usa posiciones aproximadas. No se ha confirmado que Garena autorice su uso. No envíes gestos a juegos que prohíban estas herramientas.</p>
+</dialog>
+<dialog id="capture"><div class="keyrow"><h2 id="caph">Asignar tecla</h2><button data-dismiss class="plain ic" aria-label="Cancelar"><i data-i="x"></i></button></div><p>Presiona una letra, número, flecha, Mayús, espacio o un botón del mouse sobre el recuadro.</p><button id="captureKey">Esperando una tecla…</button><p id="keyerror" class="warn"></p><div class="tools"><button data-dismiss>Cancelar · Esc</button></div></dialog>
+<dialog id="confirm"><h2 id="confirmh"></h2><p id="confirmtext"></p><div class="tools"><button data-dismiss>Cancelar</button><button id="yes" class="primary">Continuar</button></div></dialog>
+<dialog id="namer"><h2>Nombre del perfil</h2><label class="field">Perfil<input id="newname" maxlength="40"></label><div class="tools"><button data-dismiss>Cancelar</button><button class="primary" id="nameok">Guardar</button></div></dialog>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const icons={
+ usb:"M12 22V3m-3 3 3-4 3 4M5 10v3l7 5m7-10v4l-7 4M4 9a1 1 0 1 0 2 0 1 1 0 1 0-2 0m13-4h4v4h-4z",
+ help:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2.2m0 3h.01",pen:"m15 5 4 4M3 21l5-1L21 7q2-2-4-5L4 15z",
+ upload:"M12 16V3M7 8l5-5 5 5M3 15v5h18v-5",download:"M12 3v13m-5-5 5 5 5-5M3 16v5h18v-5",
+ play:"M6 4v16l14-8z",stop:"M5 5h14v14H5z",phone:"M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2M11 18h2",landscape:"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M5 11v2",
+ cycle:"M3 4v6h6M3 10a9 9 0 1 1 2 8", img:"M3 3h18v18H3zM3 16l5-5 5 5 3-3 5 5M15 8a1 1 0 1 1 2 0 1 1 0 1 1-2 0",eye:"M2 12Q12-4 22 12 12 28 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0",off:"M3 3l18 18M9 5q7-2 13 7l-3 4M5 8l-3 4q6 10 14 6",
+ move:"M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3",
+ x:"M6 6l12 12M18 6 6 18",keyboard:"M2 5h20v14H2zM5 9h.2M9 9h.2M13 9h.2M17 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 16h8",trash:"M3 6h18M9 6V3h6v3M5 6l2 15h10l2-15M10 10v7m4-7v7",full:"M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6",
+ shield:"M12 2 3 6v4q0 8 9 12 9-4 9-12V6zM8 12l3 3 5-6",plus:"M12 4v16M4 12h16",undo:"M9 4 3 10l6 6M3 10h11q7 0 7 9",info:"M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 11v6m0-10h.01",
+ cam:"M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0M12 1v6m0 10v6M1 12h6m10 0h6",mouse:"M5 9a7 7 0 1 1 14 0v6a7 7 0 1 1-14 0zM12 2v8M5 10h14",
+ jump:"M4 19h16M12 15V3M6 9l6-6 6 6",down:"M4 21h16M12 3v13M6 10l6 6 6-6",wall:"M2 5h20v14H2zM2 10h20M2 15h20M8 5v5m8-5v5m-4 0v5m-4 0v4m8-4v4",
+ bag:"M5 9q0-4 4-4h6q4 0 4 4v12H5ZM9 5V2h6v3M8 21v-7h8v7M10 9h4"};
+function ico(k){return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>'}
+document.querySelectorAll('[data-i]').forEach(n=>n.outerHTML=ico(n.dataset.i));
+const put=(id,t)=>$(id).textContent=t, show=(id,v=true)=>$(id).hidden=!v;
+const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x)),round=x=>Math.round(x*10000)/10000;
+let toastTimer;
+function tell(t){put('flash',t);show('flash');clearTimeout(toastTimer);toastTimer=setTimeout(()=>show('flash',false),4800)}
+document.querySelectorAll('[data-dismiss]').forEach(n=>n.onclick=()=>n.closest('dialog').close());
+function confirmBox(title,msg,action,label='Continuar'){
+ put('confirmh',title);put('confirmtext',msg);put('yes',label);$('yes').onclick=()=>{$('confirm').close();action()};$('confirm').showModal()
+}
+const defaultSettings=()=>({enabled:true,block:true,wasd:true,sensitivity:100,invert:false});
+const defaultProfile=()=>({version:1,name:'Free Fire',ratio:19.5/9,settings:defaultSettings(),bindings:[
+ ['Movimiento','WASD','stick',.154,.707,'move',14],['Cámara','Drag','cam',.637,.456,'cam',12],
+ ['Disparar','Mouse0','hold',.827,.636,'mouse'],['Apuntar','Mouse2','tap',.914,.366,'cam'],
+ ['Saltar','Space','tap',.931,.772,'jump'],['Agacharse','KeyC','tap',.783,.854,'down'],
+ ['Recargar','KeyR','tap',.819,.178,'cycle'],['Pared gloo','KeyQ','tap',.3,.823,'wall'],
+ ['Mochila','KeyB','tap',.062,.414,'bag']
+].map(([name,key,kind,x,y,icon,size=12])=>({name,key,kind,x,y,icon,size}))});
+const keyRE=/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Left|Down|Right)|Space|Enter|Shift(Left|Right)|Mouse[02])$/;
+const pretty=k=>({ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'Espacio',Mouse0:'M1',Mouse2:'M2',ShiftLeft:'Mayús I',ShiftRight:'Mayús D',Drag:'M3 ↔'}[k]||k.replace(/^Key|^Digit/,''));
+const dirs=['KeyW','KeyA','KeyS','KeyD'];
+function validate(p){
+ const fail=()=>{throw Error('El archivo no es un perfil de Pulso válido.')};
+ const check=(s,n)=>typeof s==='string'&&s.trim()&&s.length<=n&&!/[\u0000-\u001f]/.test(s);
+ if(!p||p.version!==1||!check(p.name,40)||!Array.isArray(p.bindings)||p.bindings.length<1||p.bindings.length>32||!Number.isFinite(p.ratio)||p.ratio<1||p.ratio>3)fail();
+ let keys=new Set;
+ const bindings=p.bindings.map(b=>{
+  if(!b||!check(b.name,26)||!check(b.key,12)||keys.has(b.key)||![b.x,b.y].every(n=>Number.isFinite(n)&&n>=0&&n<=1)||!Number.isInteger(b.size)||b.size<5||b.size>22)fail();
+  if(b.kind==='stick'?b.key!=='WASD':b.kind==='cam'?b.key!=='Drag':(!['tap','hold'].includes(b.kind)||!keyRE.test(b.key))) fail();
+  keys.add(b.key);
+  return {name:b.name.trim(),key:b.key,kind:b.kind,x:b.x,y:b.y,icon:Object.hasOwn(icons,b.icon)?b.icon:'keyboard',size:b.size}
+ });
+ if(keys.has('WASD')&&dirs.some(k=>keys.has(k)))fail();
+ const s=p.settings??{};
+ if(typeof s!=='object'||Array.isArray(s))fail();
+ const settings={enabled:s.enabled!==false,block:s.block!==false,wasd:s.wasd!==false,
+  sensitivity:Number.isInteger(s.sensitivity)&&s.sensitivity>=25&&s.sensitivity<=300?s.sensitivity:100,invert:s.invert===true};
+ return {version:1,name:p.name.trim(),ratio:p.ratio,settings,bindings};
+}
+let profile=defaultProfile(),selected=0,undoStack=[],mode='edit',drag=null,source='grid',picURL=null,ratio=profile.ratio;
+const active=new Set,stage=$('stage'),pins=$('pins');
+const storeKey='pulso-v1',list=()=>profile.bindings,cur=()=>list()[selected],opts=()=>profile.settings;
+const usable=b=>opts().wasd||!['stick','cam'].includes(b.kind);
+try{let prev=localStorage.getItem(storeKey);if(prev)profile=validate(JSON.parse(prev))}catch{}
+ratio=profile.ratio;
+function remember(){undoStack.push([JSON.stringify(profile),selected]);if(undoStack.length>60)undoStack.shift();$('undo').disabled=false}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(profile));put('saved','Guardado localmente')}catch{put('saved','Exporta para guardar')}}
+function pos(b){return 'X '+(100*b.x).toFixed(1)+'%   Y '+(100*b.y).toFixed(1)+'%'}
+function placement(n,b){
+ n.style.left=b.x*100+'%';n.style.top=b.y*100+'%';n.style.setProperty('--diam',b.size*2/ratio+'cqw');
+}
+function limit(b,x,y){
+ const r=b.kind==='stick'?b.size/100:b.kind==='cam'?.045*ratio:.045;
+ const w=b.kind!=='stick'&&pretty(b.key).length>3?.054:b.kind==='cam'?.045:Math.max(r/ratio,.024);
+ b.x=round(clamp(x,w,1-w));b.y=round(clamp(y,r,1-r))
+}
+function draw(){
+ const el=$('board'),w=el.width=1920,h=el.height=Math.round(w/ratio),ctx=el.getContext('2d');
+ let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#0f232c');g.addColorStop(.52,'#152332');g.addColorStop(1,'#112532');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // Curvas de nivel de un campo matemático, dibujadas en la plantilla local.
+ const f=(x,y)=>{x=x/w*9;y=y/w*9;return Math.sin(x*.8+y*.4)+.54*Math.cos(y*1.7-x*.35)+.53*Math.sin(x*1.6+y*1.22)+.25*Math.cos(y*.63-x*2.5)+.10*Math.sin(y*2.91+x*2.36)+.044*Math.cos(x*3.95-y*3.2)};
+ let step=8,prev=[];
+ for(let y=0;y<=h+step;y+=step){let row=[];
+  for(let x=0;x<=w+step;x+=step){let i=x/step;row.push(f(x,y)*8);if(y&&i){
+   let levels=[prev[i-1],prev[i],row[i],row[i-1]],corners=[[x-step,y-step],[x,y-step],[x,y],[x-step,y]];
+   for(let z=Math.ceil(Math.min(...levels));z<=Math.max(...levels);z++){
+    const hits=[];for(let a=0;a<4;a++){let b=(a+1)%4,va=levels[a],vb=levels[b];if((va<z)===(vb<z))continue;let t=(z-va)/(vb-va);
+      hits.push(corners[a].map((q,j)=>q+(corners[b][j]-q)*t))}
+    ctx.strokeStyle=z%4?'#5192944a':'#5cb4ae66';ctx.lineWidth=z%4?1.3:2;
+    ctx.beginPath();for(let a=0;a+1<hits.length;a+=2){ctx.moveTo(...hits[a]);ctx.lineTo(...hits[a+1])}ctx.stroke()
+   }
+  }}prev=row}
+ let v=ctx.createRadialGradient(w*.52,h*.5,0,w*.5,h*.5,w*.64);v.addColorStop(0,'#0d1522ce');v.addColorStop(.75,'#0b15230b');v.addColorStop(1,'#07111b88');ctx.fillStyle=v;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#badfeb26';for(let i=-15;i<=15;i++)for(let j=-15;j<=15;j++){const x=w/2+i*64,y=h/2+j*64;ctx.fillRect(x-1,y-1,2,2);if(!(i%3)&&!(j%3)){ctx.fillRect(x-6,y-.8,12,1.6);ctx.fillRect(x-.8,y-6,1.6,12)}}
+ ctx.translate(w/2,h/2);ctx.strokeStyle='#d3e5ee7b';ctx.lineWidth=2.5;
+ for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(0,10);ctx.lineTo(0,25);ctx.stroke();ctx.rotate(Math.PI/2)}
+ ctx.fillStyle='#e0f2ff';ctx.fillRect(-2,-2,4,4);ctx.fillStyle='#a9c7d195';ctx.font='500 20px monospace';ctx.fillText('PULSO   /   01',-w/2+38, -h/2+54)
+}
+function sizeStage(){
+ stage.style.aspectRatio=ratio;stage.style.maxWidth=Math.round(Math.max(320,innerHeight*.68)*ratio)+'px';
+ put('aspect',Math.abs(ratio-19.5/9)<.001?'19.5 : 9':Math.abs(ratio-16/9)<.001?'16 : 9':(ratio*9).toFixed(1)+' : 9');
+ show('ratio',source==='grid');show('clear',source==='image');show('load',source!=='usb');show('board',source==='grid');show('photo',source!=='grid');
+ if(source==='grid')draw()
+}
+function render(){
+ put('profileName',profile.name);put('count',list().length);$('undo').disabled=!undoStack.length;$('add').disabled=list().length>=32;
+ pins.replaceChildren();$('members').replaceChildren();
+ list().forEach((b,i)=>{
+  const n=document.createElement('button');n.className='mark '+b.kind;n.tabIndex=-1;n.setAttribute('aria-label',b.name+' · '+pretty(b.key));n.title=b.name+' · '+pretty(b.key);n.dataset.i=i;
+  if(b.kind==='stick')n.innerHTML='<b>W</b><b>A</b><b>S</b><b>D</b><i></i>';
+  else if(b.kind==='cam')n.innerHTML=ico('cam');
+  else{n.textContent=pretty(b.key);if(n.textContent.length>3)n.classList.add('wide');if(b.key.startsWith('Mouse'))n.classList.add('mouse')}
+  placement(n,b);n.classList.toggle('disabled',!usable(b));pins.append(n);
+  const row=document.createElement('button');row.className='item';row.innerHTML=ico(b.icon)+'<span class="text"></span><kbd></kbd>';row.querySelector('span').textContent=b.name;row.querySelector('kbd').textContent=pretty(b.key);
+  row.classList.toggle('disabled',!usable(b));row.onclick=()=>{if(mode==='edit')select(i)};$('members').append(row)
+ });select(Math.min(selected,list().length-1));save();if($('mapping').open)renderMapping()
+}
+function select(i){
+ selected=i;const b=cur(),special=['stick','cam'].includes(b.kind);
+ [...pins.children].forEach((n,j)=>n.classList.toggle('selected',j===i&&mode==='edit'));
+ [...$('members').children].forEach((n,j)=>n.classList.toggle('sel',j===i&&mode==='edit'));
+ $('label').value=b.name;put('hotkey',pretty(b.key));$('assign').disabled=special;$('remove').disabled=special||list().length<2;
+ $('remove').title=special?'Control base':'Eliminar asignación';
+ show('kindfield',!special);show('distancefield',special);
+ if(special){$('distance').value=b.size;put('distlabel',(b.kind==='cam'?'Alcance':'Radio')+' · '+b.size+'%')}else $('kind').value=b.kind;
+ put('coords',pos(b));put('hint',b.kind==='cam'?'M3 es la rueda del mouse. Mantenla pulsada y arrastra.':'Arrastra cada tecla hasta el botón correspondiente.')
+}
+function updatePosition(b,x,y){limit(b,x,y);placement(pins.children[selected],b);put('coords',pos(b))}
+function relative(e){const r=stage.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
+pins.addEventListener('pointerdown',e=>{
+ let n=e.target.closest('.mark');if(!n||e.button!==0||mode!=='edit')return;
+ e.preventDefault();select(+n.dataset.i);stage.focus({preventScroll:true});n.setPointerCapture(e.pointerId);
+ const [x,y]=relative(e);drag={id:e.pointerId,dx:x-cur().x,dy:y-cur().y,moved:false}
+});
+pins.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId||mode!=='edit')return;
+ const [x,y]=relative(e);if(!drag.moved){remember();drag.moved=true}updatePosition(cur(),x-drag.dx,y-drag.dy)
+});
+function endDrag(){if(drag){drag=null;save()}}
+for(const t of ['pointerup','pointercancel','lostpointercapture'])pins.addEventListener(t,endDrag);
+$('label').onchange=()=>{const v=$('label').value.trim();if(v&&v!==cur().name){remember();cur().name=v}render()};
+$('kind').onchange=()=>{remember();cur().kind=$('kind').value;render()};
+$('distance').onpointerdown=remember;
+$('distance').oninput=()=>{const b=cur();b.size=+$('distance').value;updatePosition(b,b.x,b.y);select(selected);save()};
+$('remove').onclick=()=>{if(!$('remove').disabled){remember();list().splice(selected,1);render()}};
+$('undo').onclick=()=>{if(!undoStack.length)return;const [raw,i]=undoStack.pop();profile=JSON.parse(raw);selected=i;if(source==='grid'){ratio=profile.ratio;sizeStage()}render()};
+$('reset').onclick=()=>confirmBox('Restablecer controles','Se recuperarán las asignaciones iniciales. Puedes deshacer este cambio.',()=>{remember();profile.bindings=defaultProfile().bindings;selected=0;render()},'Restablecer');
+$('rename').onclick=()=>{$('newname').value=profile.name;$('namer').showModal();$('newname').select()};
+$('nameok').onclick=()=>{let v=$('newname').value.trim();if(v){remember();profile.name=v;render();$('namer').close()}};
+$('newname').onkeydown=e=>{if(e.key==='Enter')$('nameok').click()};
+let adding;
+function capture(isNew){adding=isNew;put('caph',adding?'Nuevo control':'Cambiar asignación');put('keyerror','');$('capture').showModal()}
+$('add').onclick=()=>capture(true);$('assign').onclick=()=>capture(false);
+function bind(k){
+ if(!keyRE.test(k))return put('keyerror','Esa tecla no está disponible. Intenta con otra.');
+ if(list().some((b,i)=>(adding||i!==selected)&&(b.key===k||b.kind==='stick'&&dirs.includes(k))))return put('keyerror','Esta tecla ya tiene una acción.');
+ remember();
+ if(adding){selected=list().length;list().push({name:'Acción '+(selected+1),key:k,x:.5,y:.5,kind:'tap',icon:k.startsWith('Mouse')?'mouse':'keyboard',size:12})}
+ else cur().key=k;
+ $('capture').close();render();
+ if(adding){$('label').focus();$('label').select();$('members').lastElementChild.scrollIntoView({block:'nearest'})}
+}
+$('captureKey').oncontextmenu=e=>e.preventDefault();
+$('captureKey').onmousedown=e=>{e.preventDefault();if(e.button===0||e.button===2)bind('Mouse'+e.button)};
+$('ratio').onclick=()=>{remember();ratio=profile.ratio=Math.abs(ratio-16/9)<.001?19.5/9:16/9;sizeStage();render()};
+$('visible').onclick=()=>{let hidden=stage.classList.toggle('hide');$('visible').innerHTML=ico(hidden?'off':'eye');pins.style.pointerEvents=hidden?'none':''};
+$('export').onclick=()=>{
+ const a=document.createElement('a');a.download='Pulso_'+profile.name.replace(/[^\w-]+/g,'_')+'.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({...profile,ratio},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+};
+$('import').onclick=()=>$('jsonfile').click();
+$('jsonfile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{if(f.size>64000)throw Error();const next=validate(JSON.parse(await f.text()));remember();profile=next;selected=0;if(source==='grid'){ratio=next.ratio;sizeStage()}render();tell('Perfil importado. Revisa las posiciones antes de usarlo.')}catch{tell('El archivo no es un perfil de Pulso válido.')}
+};
+function setPhoto(url){$('photo').src=url;if(picURL)URL.revokeObjectURL(picURL);picURL=url}
+function grid(){source='grid';$('photo').removeAttribute('src');if(picURL)URL.revokeObjectURL(picURL);picURL=null;ratio=profile.ratio;put('source','Plantilla horizontal');sizeStage();render()}
+$('clear').onclick=grid;
+$('load').onclick=()=>$('imagefile').click();
+$('imagefile').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>19000000)return tell('Elige PNG, JPG o WebP de hasta 19 MB.');
+ const url=URL.createObjectURL(f),img=new Image;img.src=url;
+ try{await img.decode();const ar=img.naturalWidth/img.naturalHeight;if(ar<1||ar>3||img.naturalWidth>12000)throw Error();
+  if(source==='usb'||mode!=='edit')throw Error();source='image';setPhoto(url);ratio=ar;put('source','Captura local');sizeStage();render()
+ }catch{URL.revokeObjectURL(url);tell('Elige una captura horizontal de la pantalla completa.')}
+};
+$('help').onclick=()=>$('about').showModal();
+
+// El editor se puede abrir sin servidor. El modo USB solo usa el puerto local de Pulso.
+const launched=location.protocol==='http:' && location.hostname==='127.0.0.1';
+const localKey=launched?location.hash.slice(1):'';
+if(launched)history.replaceState(null,'','/');
+const tab=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+let connected=false,allow=false,frameGen=0,runGen=0,pulse,camDrag=null,held='',busy=false,refreshing=false;
+async function api(op,body={}){
+ if(!localKey)throw Error('Inicia Pulso con Iniciar.cmd para usar USB.');
+ let r;try{r=await fetch('/local/'+op,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',
+ headers:{'X-Pulso':localKey,'X-Tab':tab,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:op==='stop'||op==='close',signal:AbortSignal.timeout(6500)})}
+ catch{throw Error('Se perdió el enlace local. Revisa la consola de Pulso.')}
+ if(r.ok&&op==='frame')return r.blob();
+ const result=await r.json();
+ if(!r.ok)throw Error(result.error||'La sesión ya no está disponible. Abre de nuevo Iniciar.cmd.');
+ return result
+}
+function usbUI(){
+ $('link').classList.toggle('on',connected);
+ put('linkmsg',connected?(allow?'USB · Control disponible':'USB · Solo vista'):localKey?'Sin conexión':'Editor local');
+ put('connectlabel',connected?'Mi iPhone':'Conectar iPhone');
+ show('live',connected&&allow&&mode==='edit');
+ show('connected',connected);show('setup',!connected&&!!localKey);show('offline',!localKey);
+ put('subtitle',connected?'iPhone · USB   /   Vista local de Mirract':'iPhone · iOS 18   /   Perfil editable');
+}
+$('connect').onclick=()=>{put('usberror','');usbUI();$('usb').showModal()};
+$('usb').onclose=()=>{$('secret').value='';if(!connected&&!refreshing&&localKey){api('close').catch(()=>{});show('scanarea');show('choose',false)}};
+$('secret').onkeydown=e=>{if(e.key==='Enter')$('scan').click()};
+async function setupTask(fn){
+ if(refreshing)return;
+ refreshing=true;$('scan').disabled=$('selectDevice').disabled=true;put('usberror','Conectando…');
+ try{await fn();put('usberror','')}
+ catch(err){put('usberror',err.message);show('scanarea');show('choose',false)}
+ finally{
+  refreshing=false;$('scan').disabled=$('selectDevice').disabled=false;
+  if(!$('usb').open&&!connected){api('close').catch(()=>{});show('scanarea');show('choose',false)}
+ }
+}
+$('scan').onclick=()=>setupTask(async()=>{
+ const key=$('secret').value.trim();$('secret').value='';
+ const data=await api('scan',{key});$('devices').replaceChildren();
+ for(const d of data.devices)$('devices').add(new Option(d.label,d.id));
+ show('scanarea',false);show('choose')
+});
+async function getFrame(){
+ const blob=await api('frame'),url=URL.createObjectURL(blob),img=new Image;img.src=url;
+ try{await img.decode();return url}catch{URL.revokeObjectURL(url);throw Error('No se pudo abrir la captura del iPhone.')}
+}
+$('selectDevice').onclick=()=>setupTask(async()=>{
+ const data=await api('select',{id:$('devices').value});
+ let ar=data.width/data.height;
+ if(ar<1||ar>3)throw Error('Gira el iPhone a horizontal y vuelve a buscarlo.');
+ const url=await getFrame();
+ if(!$('usb').open){URL.revokeObjectURL(url);return}
+ source='usb';ratio=ar;allow=data.tap;connected=true;frameGen++;
+ put('source','USB · '+data.width+' × '+data.height);
+ put('phoneinfo',allow?'Duplicación activa. El control permanece apagado hasta que lo actives.':'Solo puedes ver la pantalla. Activa Wired control en Mirract y vuelve a conectar para enviar gestos.');
+ setPhoto(url);sizeStage();render();usbUI();$('usb').close();
+ tell(allow?'Pantalla conectada. El control está apagado.':'Solo vista. Para enviar gestos revisa el control por cable.');
+ frames(frameGen);
+});
+async function frames(gen){
+ if(gen!==frameGen||!connected)return;
+ try{
+  if(document.visibilityState==='visible'){
+   const url=await getFrame();
+   if(gen!==frameGen){URL.revokeObjectURL(url);return}setPhoto(url)
+  }
+  setTimeout(()=>frames(gen),mode==='live'?110:450)
+ }catch(e){if(gen===frameGen){disconnect();tell(e.message)}}
+}
+function disconnect(){
+ if(mode!=='edit')endControl();
+ ++frameGen;connected=false;allow=false;api('close').catch(()=>{});
+ show('scanarea');show('choose',false);$('devices').replaceChildren();$('usb').close();
+ usbUI();grid()
+}
+$('disconnect').onclick=disconnect;
+function ripple(x,y){
+ let el=document.createElement('i');el.className='ripple';el.style.left=x*100+'%';el.style.top=y*100+'%';pins.append(el);setTimeout(()=>el.remove(),420)
+}
+function feedback(t){put('feedback',t)}
+function flag(i,on){pins.children[i]?.classList.toggle('active',on);$('members').children[i]?.classList.toggle('used',on)}
+function indexOf(k){return list().findIndex(b=>usable(b)&&(b.key===k||b.kind==='stick'&&dirs.includes(k)))}
+let sequence=Promise.resolve();
+function transmit(data,k){
+ if(mode!=='live')return;
+ const gen=runGen;
+ if(data.type==='up'){
+  if(held!==k)return;
+  held=''
+ }else if(held||busy){feedback('Un gesto a la vez · suelta el anterior');return}
+ if(data.type==='down')held=k;
+ busy=true;
+ const task=sequence=sequence.then(async()=>{
+  if(gen!==runGen||mode!=='live')return;
+  try{await api('input',data)}
+  catch(e){if(gen===runGen){endControl();tell(e.message)}}
+  finally{if(gen===runGen&&sequence===task)busy=false}
+ });
+}
+function vector(i,send,code){
+ const b=list()[i],el=pins.children[i],dir=dirs.map(k=>+active.has(k));
+ dir.forEach((v,j)=>el.children[j].classList.toggle('active',!!v));
+ let dx=dir[3]-dir[1],dy=dir[2]-dir[0],norm=Math.hypot(dx,dy)||1;
+ dx/=norm;dy/=norm;
+ el.lastElementChild.style.transform='translate('+dx*127+'%,'+dy*127+'%)';
+ flag(i,!!(dx||dy));
+ if(send&&(dx||dy)){
+  const xx=clamp(b.x+dx*b.size/100/ratio),yy=clamp(b.y+dy*b.size/100);
+  feedback(b.name+' · '+dirs.filter(k=>active.has(k)).map(pretty).join(' + '));
+  ripple(xx,yy);transmit({type:'swipe',x:b.x,y:b.y,xx,yy},code)
+ }
+}
+function keyPress(k){
+ let i=indexOf(k);if(i<0||active.has(k)||mode==='edit')return;
+ if(!opts().enabled){feedback('Mapeo desactivado · actívalo en Mapeo de teclado');return}
+ active.add(k);let b=list()[i];
+ if(b.kind==='stick')return vector(i,true,k);
+ flag(i,true);feedback(b.name+' · '+pretty(k));ripple(b.x,b.y);
+ if(b.kind!=='cam')transmit({type:b.kind==='hold'?'down':'tap',x:b.x,y:b.y},k)
+}
+function keyRelease(k){
+ if(!active.delete(k))return;let i=indexOf(k);if(i<0)return;
+ if(list()[i].kind==='stick')vector(i,false,k);
+ else{flag(i,false);if(list()[i].kind==='hold')transmit({type:'up'},k)}
+}
+window.addEventListener('keydown',e=>{
+ if($('capture').open){if(!['Escape','Tab'].includes(e.key)){e.preventDefault();if(!e.repeat&&!e.metaKey&&!e.altKey&&!e.ctrlKey)bind(e.code)}return}
+ if(document.querySelector('dialog[open]'))return;
+ if(mode!=='edit'){
+  if(e.key==='Escape'){e.preventDefault();endControl();return}
+  if(e.metaKey||e.altKey||e.ctrlKey)return;
+  if(indexOf(e.code)>=0){if(opts().enabled&&opts().block)e.preventDefault();if(!e.repeat)keyPress(e.code)}return
+ }
+ if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ if(e.code==='KeyZ'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('undo').click();return}
+ if(e.code.startsWith('Arrow')){
+  e.preventDefault();if(!e.repeat)remember();
+  const b=cur(),d=(e.shiftKey?10:1)/stage.clientWidth;
+  updatePosition(b,b.x+(Number(e.code==='ArrowRight')-Number(e.code==='ArrowLeft'))*d,b.y+(Number(e.code==='ArrowDown')-Number(e.code==='ArrowUp'))*d*ratio);save()
+ }
+});
+window.addEventListener('keyup',e=>keyRelease(e.code));
+stage.oncontextmenu=e=>e.preventDefault();
+stage.onmousedown=e=>{
+ if(mode==='edit')return;e.preventDefault();stage.focus({preventScroll:true});
+ if(e.button===1&&indexOf('Drag')>=0){
+  camDrag={x:e.clientX,y:e.clientY};keyPress('Drag')
+ }else keyPress('Mouse'+e.button)
+};
+function endpoint(e){
+ const b=list()[indexOf('Drag')],k=opts().sensitivity/100,dx=(e.clientX-camDrag.x)/stage.clientHeight*k,dy=(e.clientY-camDrag.y)/stage.clientHeight*k*(opts().invert?-1:1);
+ const scale=Math.min(1,(b.size/100)/(Math.hypot(dx,dy)||1));
+ return {type:'swipe',x:b.x,y:b.y,xx:clamp(b.x+dx*scale/ratio),yy:clamp(b.y+dy*scale)}
+}
+window.addEventListener('mousemove',e=>{
+ if(!camDrag)return;let p=endpoint(e);
+ pins.children[indexOf('Drag')].style.transform='translate(-50%,-50%) translate('+((p.xx-p.x)*stage.clientWidth)+'px,'+((p.yy-p.y)*stage.clientHeight)+'px)'
+});
+window.addEventListener('mouseup',e=>{
+ if(e.button===1&&camDrag){
+  let p=endpoint(e);camDrag=null;pins.children[indexOf('Drag')].style.transform='';keyRelease('Drag');
+  if(Math.hypot(p.xx-p.x,p.yy-p.y)>.004){ripple(p.xx,p.yy);transmit(p,'Drag')}
+ }else keyRelease('Mouse'+e.button)
+});
+function enter(type){
+ mode=type;runGen++;sequence=Promise.resolve();active.clear();held='';busy=false;
+ if(type==='live')put('linkmsg','USB · Enviando gestos');document.body.classList.add('playing');show('end');show('run');show('live',false);
+ $('connect').disabled=$('help').disabled=$('mapbtn').disabled=true;
+ stage.classList.remove('edit','hide');stage.classList.add('run');pins.style.pointerEvents='';$('visible').innerHTML=ico('eye');
+ select(selected);put('coords','Esc · Salir');put('hint','M1 izquierdo   ·   M2 derecho   ·   M3 rueda + arrastre');
+ put('modetext',type==='test'?'Prueba local':'Control USB activo');
+ put('runinstructions',type==='test'?'Los controles se iluminan sin enviar toques. Prueba WASD y los clics dentro de la pantalla.':'Un gesto por vez. WASD desliza una vez por pulsación. M3 envía el gesto al soltar. Los toques se liberan al salir.');
+ feedback('Pulsa una tecla');stage.focus({preventScroll:true});if(type==='live')heartbeat(runGen)
+}
+async function heartbeat(gen){
+ if(mode!=='live'||gen!==runGen)return;
+ try{await api('pulse');if(gen===runGen)pulse=setTimeout(()=>heartbeat(gen),1500)}
+ catch(e){if(gen===runGen){endControl();tell(e.message)}}
+}
+function endControl(){
+ if(mode==='edit')return;
+ let was=mode;mode='edit';runGen++;clearTimeout(pulse);if(was==='live')api('stop').catch(()=>tell('Comprueba que Mirract haya liberado el control.'));
+ active.clear();camDrag=null;busy=false;held='';document.body.classList.remove('playing');
+ show('end',false);show('run',false);$('connect').disabled=$('help').disabled=$('mapbtn').disabled=false;
+ stage.classList.remove('run','hide');stage.classList.add('edit');pins.style.pointerEvents='';$('visible').innerHTML=ico('eye');
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ render();usbUI()
+}
+$('test').onclick=()=>enter('test');$('end').onclick=endControl;
+$('live').onclick=()=>confirmBox('¿Activar los toques en el iPhone?','Envía gestos reales a la app visible del iPhone. Úsalo solo con apps que lo permitan. Garena puede suspender cuentas por herramientas no autorizadas. Pulsa Esc para detenerlo.',async()=>{
+ if(!connected||!allow)return;
+ const gen=frameGen;$('live').disabled=true;$('test').disabled=true;
+ try{await api('start');if(document.hasFocus()&&gen===frameGen&&connected&&mode==='edit'&&!document.querySelector('dialog[open]'))enter('live');else await api('stop')}
+ catch(e){tell(e.message)}finally{$('live').disabled=$('test').disabled=false}
+},'Activar USB');
+$('fullscreen').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await $('zone').requestFullscreen()}
+ catch{tell('Tu navegador no pudo ampliar la pantalla.')}
+};
+document.addEventListener('fullscreenchange',()=>{
+ if(document.fullscreenElement)stage.style.maxWidth=innerHeight*ratio+'px';
+ else{sizeStage();if(mode!=='edit')endControl()}
+});
+window.addEventListener('blur',()=>{endDrag();endControl()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endControl()});
+window.addEventListener('pagehide',()=>{if(localKey)api('close').catch(()=>{})});
+window.addEventListener('resize',()=>{stage.style.maxWidth=innerHeight*(document.fullscreenElement?1:.68)*ratio+'px'});
+// Mapeo de teclado: ajustes rápidos del perfil.
+const special=kind=>list().find(b=>b.kind===kind);
+const gestureName={tap:'Toque',hold:'Mantener'};
+let picking=null;
+function renderMapping(){
+ const o=opts(),stick=special('stick'),cam=special('cam');
+ $('mapEnabled').checked=o.enabled;$('mapBlock').checked=o.block;$('mapWasd').checked=o.wasd;$('mapInvert').checked=o.invert;
+ const st=$('mapStatus');st.className='mapstatus'+(o.enabled?(connected?' ok':''):' warn');
+ st.textContent=!o.enabled?'Mapeo desactivado: las teclas no envían gestos.':connected?'Listo: '+$('source').textContent+'. Pulsa Probar o Control USB para jugar.':'Esperando un dispositivo: selecciona y conecta un iPhone/iPad.';
+ $('wasdCard').classList.toggle('off',!o.wasd);
+ put('stickPos',stick?'X '+Math.round(stick.x*100)+'%   Y '+Math.round(stick.y*100)+'%':'Sin palanca');
+ put('camPos',cam?'X '+Math.round(cam.x*100)+'%   Y '+Math.round(cam.y*100)+'%':'Sin cámara');
+ $('pickStick').disabled=!stick;$('pickCam').disabled=!cam;
+ if(stick){$('mapRadius').value=stick.size;put('radiusVal',stick.size+'%')}
+ $('mapSens').value=o.sensitivity;put('sensVal',o.sensitivity+'%');
+ const box=$('mapKeys');box.replaceChildren();
+ const custom=list().map((b,i)=>[b,i]).filter(([b])=>!['stick','cam'].includes(b.kind));
+ if(!custom.length){const e=document.createElement('p');e.className='empty';e.textContent='Sin teclas personalizadas. Añade una asignación para configurar un gesto.';box.append(e);return}
+ for(const [b,i] of custom){
+  const row=document.createElement('div');row.className='maprow';
+  row.innerHTML='<kbd></kbd><span class="text"></span><span class="gesture"></span><button class="plain ic small" aria-label="Editar">'+ico('pen')+'</button><button class="plain ic small red" aria-label="Eliminar">'+ico('trash')+'</button>';
+  row.querySelector('kbd').textContent=pretty(b.key);row.querySelector('.text').textContent=b.name;row.querySelector('.gesture').textContent=gestureName[b.kind]||b.kind;
+  const [edit,del]=row.querySelectorAll('button');
+  edit.title='Editar '+b.name;edit.onclick=()=>{$('mapping').close();select(i);$('label').focus()};
+  del.title='Eliminar '+b.name;del.disabled=list().length<2;del.onclick=()=>{remember();list().splice(i,1);render()};
+  box.append(row)
+ }
+}
+function setOpt(k,v){remember();opts()[k]=v;render();renderMapping()}
+$('mapbtn').onclick=()=>{renderMapping();$('mapping').showModal()};
+$('mapEnabled').onchange=e=>setOpt('enabled',e.target.checked);
+$('mapBlock').onchange=e=>setOpt('block',e.target.checked);
+$('mapWasd').onchange=e=>setOpt('wasd',e.target.checked);
+$('mapInvert').onchange=e=>setOpt('invert',e.target.checked);
+$('mapSens').onpointerdown=$('mapRadius').onpointerdown=remember;
+$('mapSens').oninput=()=>{opts().sensitivity=+$('mapSens').value;put('sensVal',opts().sensitivity+'%');save()};
+$('mapRadius').oninput=()=>{const b=special('stick');if(!b)return;b.size=+$('mapRadius').value;limit(b,b.x,b.y);put('radiusVal',b.size+'%');render()};
+$('mapReset').onclick=()=>{
+ remember();const d=defaultProfile();
+ for(const kind of ['stick','cam']){const def=d.bindings.find(b=>b.kind===kind),b=special(kind);if(b)Object.assign(b,{x:def.x,y:def.y,size:def.size});else list().unshift(def)}
+ Object.assign(opts(),{sensitivity:100,invert:false,wasd:true});render();renderMapping();tell('Palanca y cámara restablecidas.')
+};
+$('mapAdd').onclick=()=>{$('mapping').close();capture(true)};
+function startPick(kind){
+ if(!special(kind))return;picking=kind;$('mapping').close();
+ put('hint',(kind==='stick'?'Haz clic en el centro del joystick del juego.':'Haz clic en el centro de la zona de cámara.')+' Esc para cancelar.');
+ stage.style.cursor='crosshair';stage.focus({preventScroll:true})
+}
+function endPick(){picking=null;stage.style.cursor='';select(selected)}
+$('pickStick').onclick=()=>startPick('stick');$('pickCam').onclick=()=>startPick('cam');
+stage.addEventListener('pointerdown',e=>{
+ if(!picking||mode!=='edit'||e.button!==0)return;
+ e.preventDefault();e.stopPropagation();
+ const b=special(picking),[x,y]=relative(e);remember();limit(b,x,y);endPick();render();renderMapping();$('mapping').showModal()
+},true);
+window.addEventListener('keydown',e=>{if(picking&&e.key==='Escape'){e.preventDefault();endPick();$('mapping').showModal()}},true);
+sizeStage();render();usbUI();
+
+async function presence(){
+ if(!connected&&!document.hidden){
+  try{
+   const state=await api('presence');
+   if(!connected){
+    const msg={iphone:'iPhone detectado',mobile:'Móvil Apple detectado',none:'Sin detectar por USB',unknown:'Sin conexión'};
+    put('linkmsg',msg[state.usb]||'Sin conexión');$('link').classList.toggle('on',['iphone','mobile'].includes(state.usb))
+   }
+  }catch{if(!connected)put('linkmsg','Programa local cerrado')}
+ }
+ setTimeout(presence,4500)
+}
+if(localKey)presence()
+</script></body></html>
