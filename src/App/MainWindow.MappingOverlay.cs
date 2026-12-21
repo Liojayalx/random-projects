@@ -98,7 +98,8 @@ public partial class MainWindow
                 overlay = new KeyboardMappingOverlayWindow(surface);
                 _mappingOverlays[surface.Window] = overlay;
             }
-            overlay.Update(surface, _mappingSettings.Enabled ? _mappingSettings.Mappings : []);
+            overlay.Update(surface, _mappingSettings.Enabled ? _mappingSettings.Mappings : [],
+                _mappingSettings.Enabled ? _mappingSettings.Game : null);
         }
     }
 }

@@ -61,7 +61,7 @@ input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input
  <div class="workspace">
   <section>
    <div class="panel">
-    <div class="bar flex spread"><div class="source"><i data-i="landscape"></i><span id="source">Plantilla horizontal</span></div><div class="tools"><span class="chip edit-only" draggable="true" data-kind="tap" title="Arrastra a la pantalla y pulsa una tecla"><i data-i="plus"></i>Toque</span><span class="chip edit-only" draggable="true" data-kind="hold" title="Arrastra a la pantalla y pulsa una tecla"><i data-i="plus"></i>Mantener</span><button class="plain small edit-only" id="ratio" title="Cambiar proporción"><span id="aspect">19.5 : 9</span><i data-i="cycle"></i></button><button class="small light edit-only" id="load"><i data-i="img"></i>Usar captura</button><button class="plain ic edit-only" id="clear" hidden title="Quitar captura" aria-label="Quitar captura"><i data-i="x"></i></button><button id="visible" title="Mostrar u ocultar controles" aria-label="Mostrar u ocultar controles" class="plain ic"><i data-i="eye"></i></button></div></div>
+    <div class="bar flex spread"><div class="source"><i data-i="landscape"></i><span id="source">Plantilla horizontal</span></div><div class="tools"><span class="chip edit-only" draggable="true" data-kind="tap" title="Arrastra a la pantalla y pulsa una tecla"><i data-i="plus"></i>Toque</span><span class="chip edit-only" draggable="true" data-kind="hold" title="Arrastra a la pantalla y pulsa una tecla"><i data-i="plus"></i>Mantener</span><span class="chip edit-only" draggable="true" data-kind="stick" title="Arrastra sobre el joystick del juego"><i data-i="move"></i>Joystick</span><span class="chip edit-only" draggable="true" data-kind="cam" title="Arrastra sobre la zona de cámara del juego"><i data-i="cam"></i>Cámara</span><button class="plain small edit-only" id="ratio" title="Cambiar proporción"><span id="aspect">19.5 : 9</span><i data-i="cycle"></i></button><button class="small light edit-only" id="load"><i data-i="img"></i>Usar captura</button><button class="plain ic edit-only" id="clear" hidden title="Quitar captura" aria-label="Quitar captura"><i data-i="x"></i></button><button id="visible" title="Mostrar u ocultar controles" aria-label="Mostrar u ocultar controles" class="plain ic"><i data-i="eye"></i></button></div></div>
     <div id="zone"><div id="stage" tabindex="0" class="edit" aria-label="Área de controles"><canvas id="board"></canvas><img id="photo" hidden alt="Pantalla de referencia"><div id="pins"></div></div></div>
     <div class="foot"><span class="flex"><i data-i="move"></i><span id="hint">Arrastra cada tecla hasta el botón correspondiente.</span></span><div id="coords" class="coords"></div></div>
    </div>
@@ -477,7 +477,10 @@ pins.addEventListener('pointerover',e=>{
 pins.addEventListener('pointerleave',()=>{hover=-1;[...pins.children].forEach(m=>m.classList.remove('hovered'));if(!pending)hint(DEFAULT_HINT)});
 document.querySelectorAll('.chip').forEach(c=>c.ondragstart=e=>{e.dataTransfer.setData('text/x-pulso',c.dataset.kind);e.dataTransfer.effectAllowed='copy'});
 stage.addEventListener('dragover',e=>{if(mode==='edit'&&e.dataTransfer.types.includes('text/x-pulso')){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
-stage.addEventListener('drop',e=>{const k=e.dataTransfer.getData('text/x-pulso');if(!k||mode!=='edit')return;e.preventDefault();const [x,y]=relative(e);startPending(x,y,k)});
+stage.addEventListener('drop',e=>{const k=e.dataTransfer.getData('text/x-pulso');if(!k||mode!=='edit')return;e.preventDefault();const [x,y]=relative(e);
+ if(k==='stick'||k==='cam'){remember();let b=list().find(c=>c.kind===k);if(!b){b={...defaultProfile().bindings.find(c=>c.kind===k)};list().unshift(b)}
+  limit(b,x,y);opts().wasd=true;selected=list().indexOf(b);render();hint(b.name+' colocado. Arrastra para ajustarlo.');return}
+ startPending(x,y,k)});
 // Mapeo de teclado: ajustes rápidos del perfil.
 const special=kind=>list().find(b=>b.kind===kind);
 const gestureName={tap:'Toque',hold:'Mantener'};

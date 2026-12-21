@@ -26,6 +26,7 @@ internal sealed partial class KeyboardMappingOverlayWindow : Window
     private bool _closed;
     private int _pixelWidth, _pixelHeight;
     private IReadOnlyList<KeyboardMappingEntry> _entries = [];
+    private GameMappingSettings? _game;
     private DeviceFrameHitTest? _frameHitTest;
     internal MappingPreviewSurface Surface { get; private set; }
     internal bool IsPicking => _pick is not null;
@@ -121,8 +122,10 @@ internal sealed partial class KeyboardMappingOverlayWindow : Window
         _ => end,
     };
 
-    internal void Update(MappingPreviewSurface surface, IReadOnlyList<KeyboardMappingEntry> entries)
+    internal void Update(MappingPreviewSurface surface, IReadOnlyList<KeyboardMappingEntry> entries,
+        GameMappingSettings? game = null)
     {
+        _game = game is { Enabled: true } ? game : null;
         var cancel = IsPicking && Surface != surface;
         if (!ReferenceEquals(Surface.Frame, surface.Frame))
             _frameHitTest = surface.Frame is { } frame ? new DeviceFrameHitTest(frame) : null;
@@ -300,6 +303,23 @@ internal sealed partial class KeyboardMappingOverlayWindow : Window
                 dc.DrawEllipse(accent, null, start, 2.5 * scale, 2.5 * scale);
                 dc.Pop();
             }
+            // BlueStacks-style hints for the WASD stick and the F2 mouse-look center.
+            if (owner._game is { } game && !owner.IsPicking)
+            {
+                dc.PushOpacity(.75);
+                var pen = new Pen(accent, 1.5 * scale);
+                var stick = owner.Project(game.StickX / 100.0, game.StickY / 100.0);
+                var edge = owner.Project(game.StickX / 100.0, Math.Min(1, game.StickY / 100.0 + game.StickRadius / 100.0));
+                var radius = Math.Max(18 * scale, (edge - stick).Length);
+                dc.DrawEllipse(null, new Pen(accent, 1.5 * scale) { DashStyle = DashStyles.Dash }, stick, radius, radius);
+                DrawTag(dc, "WASD", stick, background, accent, foreground, scale);
+                var look = owner.Project(game.LookX / 100.0, game.LookY / 100.0);
+                dc.DrawEllipse(null, pen, look, 10 * scale, 10 * scale);
+                dc.DrawLine(pen, new Point(look.X - 16 * scale, look.Y), new Point(look.X + 16 * scale, look.Y));
+                dc.DrawLine(pen, new Point(look.X, look.Y - 16 * scale), new Point(look.X, look.Y + 16 * scale));
+                DrawTag(dc, "F2", look, background, accent, foreground, scale);
+                dc.Pop();
+            }
             if (owner.IsPicking && owner._cursor is { } current)
             {
                 var point = owner.Project(current.X, current.Y);
@@ -314,6 +334,18 @@ internal sealed partial class KeyboardMappingOverlayWindow : Window
                 }
             }
         }
+        private void DrawTag(DrawingContext dc, string text, Point at, Brush background, Brush accent, Brush foreground, double scale)
+        {
+            var label = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
+                new Typeface("Segoe UI"), 12 * scale, foreground, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            var width = label.Width + 14 * scale;
+            var height = 25 * scale;
+            var rect = new Rect(Math.Clamp(at.X - width / 2, 0, Math.Max(0, ActualWidth - width)),
+                Math.Clamp(at.Y - height / 2, 0, Math.Max(0, ActualHeight - height)), width, height);
+            dc.DrawRoundedRectangle(background, new Pen(accent, 1), rect, 6 * scale, 6 * scale);
+            dc.DrawText(label, new Point(rect.X + (rect.Width - label.Width) / 2, rect.Y + (rect.Height - label.Height) / 2));
+        }
+
         private static void DrawPath(DrawingContext dc, Point start, Point end, Brush brush, double scale)
         {
             dc.DrawLine(new Pen(brush, 1.5 * scale), start, end);
