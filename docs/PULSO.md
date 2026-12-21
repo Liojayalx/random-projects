@@ -25,6 +25,12 @@ Every push builds on `windows-latest`, runs the native (33 CTest) and managed te
 
 The UxPlay AirPlay fallback is bundled (`-IncludeUxPlayRuntime`). The only remaining optional download is GPU frame generation, a preview feature that is off by default. It is fetched as a hash-pinned ZIP from the upstream GitHub release and does not need Mirract installed.
 
+## PULSO control editor
+
+`pulso-editor/Pulso.html` is PULSO's own control editor. It has the dark interface, the drag-to-place key layout, test mode and a **Mapeo de teclado** dialog with these settings: enable mapping, block mapped keys, WASD stick and mouse camera, click-to-set joystick and view centers, joystick radius, sensitivity, and invert vertical axis. The editor only designs profiles. It no longer talks to Mirract and needs no key or local server.
+
+To use a profile, select **Exportar perfil** in the editor. Then, in `Pulso.exe`, open **Settings → Control → Keyboard mapping → Import PULSO profile**. The app converts the profile into its native mapping (`src/App/Services/PulsoProfileImport.cs`) and sends the gestures over USB with real multitouch. Mouse-button bindings (M1/M2) are not imported: the app's mapping supports keyboard keys only. Clicking the preview already taps the phone.
+
 ## How it works
 
 ```mermaid

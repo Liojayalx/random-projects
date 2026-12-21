@@ -1459,6 +1459,11 @@
     <system:String x:Key="MappingEmpty">Sin teclas personalizadas. Añade una asignación para configurar un gesto.</system:String>
     <system:String x:Key="MappingAutoSave">Los cambios de la lista se guardan solos. Usa Guardar para terminar de editar un mapeo.</system:String>
     <system:String x:Key="MappingAdd">Agregar mapeo</system:String>
+    <system:String x:Key="PulsoImportProfile">Importar perfil de Pulso</system:String>
+    <system:String x:Key="PulsoImportFilter">Perfil de Pulso</system:String>
+    <system:String x:Key="PulsoImportDone">Se importó «{0}»: {1} teclas, más la palanca y la cámara.</system:String>
+    <system:String x:Key="PulsoImportSkipped">No importadas (botones del ratón o teclas de WASD): {0}</system:String>
+    <system:String x:Key="PulsoImportInvalid">El archivo no es un perfil de Pulso válido.</system:String>
     <system:String x:Key="MappingEdit">Editar</system:String>
     <system:String x:Key="MappingDelete">Eliminar</system:String>
     <system:String x:Key="MappingDeleteConfirm">¿Eliminar el mapeo de {0}?</system:String>

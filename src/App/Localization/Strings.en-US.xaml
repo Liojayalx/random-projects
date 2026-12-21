@@ -1469,6 +1469,11 @@
     <system:String x:Key="MappingEmpty">No custom keys yet. Choose Add mapping to assign a touch action.</system:String>
     <system:String x:Key="MappingAutoSave">List changes save automatically. Use Save to finish editing a mapping.</system:String>
     <system:String x:Key="MappingAdd">Add mapping</system:String>
+    <system:String x:Key="PulsoImportProfile">Import PULSO profile</system:String>
+    <system:String x:Key="PulsoImportFilter">PULSO profile</system:String>
+    <system:String x:Key="PulsoImportDone">Imported "{0}": {1} key mappings plus joystick and camera settings.</system:String>
+    <system:String x:Key="PulsoImportSkipped">Not imported (mouse buttons or keys reserved for WASD): {0}</system:String>
+    <system:String x:Key="PulsoImportInvalid">This file is not a valid PULSO profile.</system:String>
     <system:String x:Key="MappingEdit">Edit</system:String>
     <system:String x:Key="MappingDelete">Delete</system:String>
     <system:String x:Key="MappingDeleteConfirm">Delete the mapping for {0}?</system:String>

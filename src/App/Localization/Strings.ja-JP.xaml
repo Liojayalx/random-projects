@@ -1469,6 +1469,11 @@
     <system:String x:Key="MappingEmpty">キーは未登録です。追加ボタンで操作を割り当ててください。</system:String>
     <system:String x:Key="MappingAutoSave">一覧の変更は自動で保存されます。割り当ての編集を終えるときは「保存」を使ってください。</system:String>
     <system:String x:Key="MappingAdd">割り当てを追加</system:String>
+    <system:String x:Key="PulsoImportProfile">PULSO プロファイルを読み込む</system:String>
+    <system:String x:Key="PulsoImportFilter">PULSO プロファイル</system:String>
+    <system:String x:Key="PulsoImportDone">「{0}」を読み込みました: キー割り当て {1} 件とスティック・カメラ設定。</system:String>
+    <system:String x:Key="PulsoImportSkipped">読み込まれなかった項目 (マウスボタンまたは WASD 用キー): {0}</system:String>
+    <system:String x:Key="PulsoImportInvalid">このファイルは有効な PULSO プロファイルではありません。</system:String>
     <system:String x:Key="MappingEdit">編集</system:String>
     <system:String x:Key="MappingDelete">削除</system:String>
     <system:String x:Key="MappingDeleteConfirm">{0}の割り当てを削除しますか?</system:String>

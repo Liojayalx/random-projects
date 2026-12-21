@@ -48,11 +48,11 @@ input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input
 <body>
 <header class="top"><div class="spread">
  <div class="flex"><div class="brand"><svg viewBox="0 0 40 40" fill="none"><path fill="currentColor" d="M1 24 13 5h21l5 8-9 14H17l5-8h4l4-6H17L6 31zM8 35l9-14h6l-9 14z"/></svg>PULSO</div><span class="by">Editor de controles</span></div>
- <div class="tools"><span id="link" class="pill"><i class="dot"></i><span id="linkmsg">Sin conexión</span></span><button id="mapbtn" class="light"><i data-i="keyboard"></i>Mapeo de teclado</button><button id="connect" class="light"><i data-i="usb"></i><span id="connectlabel">Conectar iPhone</span></button><button class="plain ic" id="help" aria-label="Ayuda" title="Ayuda"><i data-i="help"></i></button></div>
+ <div class="tools"><span id="link" class="pill"><i class="dot"></i><span id="linkmsg">Sin conexión</span></span><button id="mapbtn" class="light"><i data-i="keyboard"></i>Mapeo de teclado</button><button id="connect" class="light"><i data-i="usb"></i><span id="connectlabel">Usar en Pulso</span></button><button class="plain ic" id="help" aria-label="Ayuda" title="Ayuda"><i data-i="help"></i></button></div>
 </div></header>
 <main class="container">
  <div class="titleline"><div><div class="flex"><h1 id="profileName">Free Fire</h1><button class="ic plain edit-only" id="rename" title="Editar nombre del perfil" aria-label="Cambiar nombre del perfil"><i data-i="pen"></i></button></div><p class="sub" id="subtitle">iPhone · iOS 18 &nbsp; / &nbsp; Perfil de ejemplo</p></div>
- <div class="tools edit-only"><button id="import" class="light"><i data-i="upload"></i>Importar</button><button id="export" class="light"><i data-i="download"></i>Exportar</button><button class="primary" id="test"><i data-i="play"></i>Probar</button><button id="live" hidden><i data-i="phone"></i>Control USB</button></div>
+ <div class="tools edit-only"><button id="import" class="light"><i data-i="upload"></i>Importar</button><button id="export" class="light"><i data-i="download"></i>Exportar</button><button class="primary" id="test"><i data-i="play"></i>Probar</button></div>
  <button id="end" class="primary" hidden><i data-i="stop"></i>Salir · Esc</button></div>
  <div class="workspace">
   <section>
@@ -84,16 +84,11 @@ input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input
 </main>
 <input type="file" hidden id="imagefile" accept="image/jpeg,image/png,image/webp"><input type="file" hidden id="jsonfile" accept=".json,application/json">
 <div id="flash" role="status" hidden></div>
-<dialog id="usb">
- <div class="keyrow"><h2>iPhone por USB</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
- <p id="offline" hidden>Estás en el editor sin conexión. Para usar USB, extrae el ZIP y abre <b>Iniciar.cmd</b> en Windows con Python 3.10 o superior. Exporta antes tu perfil si lo editaste aquí.</p>
- <div id="setup">
- <ol><li>En tu PC de confianza, abre <a href="https://github.com/RayrenSX/iPhoneMirror" target="_blank" rel="noreferrer">Mirract</a> y conecta el iPhone con un cable de datos.</li><li>Inicia la duplicación USB. Para enviar gestos también hace falta <b>Wired control</b>. Consulta los requisitos y riesgos en la guía incluida.</li><li>En <b>About</b>, pulsa la versión cinco veces. Abre <b>Automation API</b>, activa el puerto local 17890 y pulsa <b>Apply</b>.</li></ol>
- <div id="scanarea"><label class="field" for="secret">Clave local de Mirract</label><div class="flex"><input type="password" autocomplete="off" id="secret" placeholder="Pégala solo aquí"><button id="scan" class="primary">Buscar</button></div><p class="sub">Se usa en memoria y se borra al desconectar. Nunca la envíes por chat.</p></div>
- <div id="choose" hidden><label class="field" for="devices">Fuente de Mirract</label><div class="flex"><select id="devices"></select><button class="primary" id="selectDevice">Ver pantalla</button></div></div>
- <p id="usberror" role="alert"></p>
- </div>
- <div id="connected" hidden><p id="phoneinfo"></p><p>Pulso puede mostrar la pantalla y, si activas el control, enviar un gesto por vez. Para multitáctil usa el mapeo de Mirract por separado.</p><button class="red" id="disconnect">Desconectar y borrar clave</button></div>
+<dialog id="usb" aria-labelledby="usbh">
+ <div class="keyrow"><h2 id="usbh">Usar este perfil en Pulso</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
+ <ol><li>Pulsa <b>Exportar perfil</b> para guardar el archivo .json.</li><li>Abre <b>Pulso.exe</b>, conecta el iPhone por USB, desbloquéalo y toca <b>Confiar</b>. Después pulsa <b>Iniciar duplicación</b>.</li><li>Pulsa <b>Wired control</b>. En iOS 18 tienes que activar el <b>Modo desarrollador</b> en el iPhone.</li><li>En <b>Ajustes → Control → Mapeo de teclado</b>, pulsa <b>Importar perfil de Pulso</b> y elige el archivo.</li></ol>
+ <p>Pulso controla el iPhone directamente por USB, con multitáctil real. No necesitas Mirract ni ninguna clave.</p>
+ <div class="tools"><button data-dismiss>Cerrar</button><button class="primary" id="usbExport"><i data-i="download"></i>Exportar perfil</button></div>
 </dialog>
 <dialog id="mapping" aria-labelledby="maph">
  <div class="keyrow"><h2 id="maph">Mapeo de teclado</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
@@ -117,7 +112,7 @@ input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input
 </dialog>
 <dialog id="about">
  <div class="keyrow"><h2>Cómo usar Pulso</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
- <ol><li><b>Usar captura</b> coloca una imagen de tu pantalla debajo de los controles. Ajusta su posición arrastrándolos. Para más precisión, selecciona uno y usa las flechas.</li><li><b>Añadir</b> permite asignar una tecla o un clic. Cambia el gesto entre toque y mantener. Usa <b>Exportar</b> para copiar el perfil entre equipos.</li><li><b>Probar</b> solo muestra los gestos aquí. WASD mueve la palanca. Arrastra con el botón central del mouse para girar la cámara. Pulsa Esc para salir.</li><li><b>Conectar iPhone</b> necesita Mirract y el programa local incluido en el ZIP. Requiere Windows. Este modo experimental procesa un gesto por vez. Para movimiento continuo y cámara simultánea, consulta la guía incluida.</li></ol>
+ <ol><li><b>Usar captura</b> coloca una imagen de tu pantalla debajo de los controles. Ajusta su posición arrastrándolos. Para más precisión, selecciona uno y usa las flechas.</li><li><b>Añadir</b> permite asignar una tecla o un clic. Cambia el gesto entre toque y mantener. Usa <b>Exportar</b> para copiar el perfil entre equipos.</li><li><b>Probar</b> solo muestra los gestos aquí. WASD mueve la palanca. Arrastra con el botón central del mouse para girar la cámara. Pulsa Esc para salir.</li><li><b>Usar en Pulso</b> explica cómo cargar el perfil en Pulso.exe, que envía los gestos por USB con multitáctil real, sin Mirract ni claves.</li></ol>
  <p>El perfil usa posiciones aproximadas. No se ha confirmado que Garena autorice su uso. No envíes gestos a juegos que prohíban estas herramientas.</p>
 </dialog>
 <dialog id="capture"><div class="keyrow"><h2 id="caph">Asignar tecla</h2><button data-dismiss class="plain ic" aria-label="Cancelar"><i data-i="x"></i></button></div><p>Presiona una letra, número, flecha, Mayús, espacio o un botón del mouse sobre el recuadro.</p><button id="captureKey">Esperando una tecla…</button><p id="keyerror" class="warn"></p><div class="tools"><button data-dismiss>Cancelar · Esc</button></div></dialog>
@@ -306,106 +301,17 @@ $('imagefile').onchange=async e=>{
 };
 $('help').onclick=()=>$('about').showModal();
 
-// El editor se puede abrir sin servidor. El modo USB solo usa el puerto local de Pulso.
-const launched=location.protocol==='http:' && location.hostname==='127.0.0.1';
-const localKey=launched?location.hash.slice(1):'';
-if(launched)history.replaceState(null,'','/');
-const tab=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-let connected=false,allow=false,frameGen=0,runGen=0,pulse,camDrag=null,held='',busy=false,refreshing=false;
-async function api(op,body={}){
- if(!localKey)throw Error('Inicia Pulso con Iniciar.cmd para usar USB.');
- let r;try{r=await fetch('/local/'+op,{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',
- headers:{'X-Pulso':localKey,'X-Tab':tab,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:op==='stop'||op==='close',signal:AbortSignal.timeout(6500)})}
- catch{throw Error('Se perdió el enlace local. Revisa la consola de Pulso.')}
- if(r.ok&&op==='frame')return r.blob();
- const result=await r.json();
- if(!r.ok)throw Error(result.error||'La sesión ya no está disponible. Abre de nuevo Iniciar.cmd.');
- return result
-}
-function usbUI(){
- $('link').classList.toggle('on',connected);
- put('linkmsg',connected?(allow?'USB · Control disponible':'USB · Solo vista'):localKey?'Sin conexión':'Editor local');
- put('connectlabel',connected?'Mi iPhone':'Conectar iPhone');
- show('live',connected&&allow&&mode==='edit');
- show('connected',connected);show('setup',!connected&&!!localKey);show('offline',!localKey);
- put('subtitle',connected?'iPhone · USB   /   Vista local de Mirract':'iPhone · iOS 18   /   Perfil editable');
-}
-$('connect').onclick=()=>{put('usberror','');usbUI();$('usb').showModal()};
-$('usb').onclose=()=>{$('secret').value='';if(!connected&&!refreshing&&localKey){api('close').catch(()=>{});show('scanarea');show('choose',false)}};
-$('secret').onkeydown=e=>{if(e.key==='Enter')$('scan').click()};
-async function setupTask(fn){
- if(refreshing)return;
- refreshing=true;$('scan').disabled=$('selectDevice').disabled=true;put('usberror','Conectando…');
- try{await fn();put('usberror','')}
- catch(err){put('usberror',err.message);show('scanarea');show('choose',false)}
- finally{
-  refreshing=false;$('scan').disabled=$('selectDevice').disabled=false;
-  if(!$('usb').open&&!connected){api('close').catch(()=>{});show('scanarea');show('choose',false)}
- }
-}
-$('scan').onclick=()=>setupTask(async()=>{
- const key=$('secret').value.trim();$('secret').value='';
- const data=await api('scan',{key});$('devices').replaceChildren();
- for(const d of data.devices)$('devices').add(new Option(d.label,d.id));
- show('scanarea',false);show('choose')
-});
-async function getFrame(){
- const blob=await api('frame'),url=URL.createObjectURL(blob),img=new Image;img.src=url;
- try{await img.decode();return url}catch{URL.revokeObjectURL(url);throw Error('No se pudo abrir la captura del iPhone.')}
-}
-$('selectDevice').onclick=()=>setupTask(async()=>{
- const data=await api('select',{id:$('devices').value});
- let ar=data.width/data.height;
- if(ar<1||ar>3)throw Error('Gira el iPhone a horizontal y vuelve a buscarlo.');
- const url=await getFrame();
- if(!$('usb').open){URL.revokeObjectURL(url);return}
- source='usb';ratio=ar;allow=data.tap;connected=true;frameGen++;
- put('source','USB · '+data.width+' × '+data.height);
- put('phoneinfo',allow?'Duplicación activa. El control permanece apagado hasta que lo actives.':'Solo puedes ver la pantalla. Activa Wired control en Mirract y vuelve a conectar para enviar gestos.');
- setPhoto(url);sizeStage();render();usbUI();$('usb').close();
- tell(allow?'Pantalla conectada. El control está apagado.':'Solo vista. Para enviar gestos revisa el control por cable.');
- frames(frameGen);
-});
-async function frames(gen){
- if(gen!==frameGen||!connected)return;
- try{
-  if(document.visibilityState==='visible'){
-   const url=await getFrame();
-   if(gen!==frameGen){URL.revokeObjectURL(url);return}setPhoto(url)
-  }
-  setTimeout(()=>frames(gen),mode==='live'?110:450)
- }catch(e){if(gen===frameGen){disconnect();tell(e.message)}}
-}
-function disconnect(){
- if(mode!=='edit')endControl();
- ++frameGen;connected=false;allow=false;api('close').catch(()=>{});
- show('scanarea');show('choose',false);$('devices').replaceChildren();$('usb').close();
- usbUI();grid()
-}
-$('disconnect').onclick=disconnect;
+// PULSO: este editor diseña perfiles. Pulso.exe los aplica por USB, sin servidor local ni claves.
+let runGen=0,camDrag=null;
+function usbUI(){put('linkmsg','Editor de perfiles');put('subtitle','Perfil para Pulso.exe   /   iPhone · iOS 18')}
+$('connect').onclick=()=>$('usb').showModal();
+$('usbExport').onclick=()=>{$('usb').close();$('export').click()};
 function ripple(x,y){
  let el=document.createElement('i');el.className='ripple';el.style.left=x*100+'%';el.style.top=y*100+'%';pins.append(el);setTimeout(()=>el.remove(),420)
 }
 function feedback(t){put('feedback',t)}
 function flag(i,on){pins.children[i]?.classList.toggle('active',on);$('members').children[i]?.classList.toggle('used',on)}
 function indexOf(k){return list().findIndex(b=>usable(b)&&(b.key===k||b.kind==='stick'&&dirs.includes(k)))}
-let sequence=Promise.resolve();
-function transmit(data,k){
- if(mode!=='live')return;
- const gen=runGen;
- if(data.type==='up'){
-  if(held!==k)return;
-  held=''
- }else if(held||busy){feedback('Un gesto a la vez · suelta el anterior');return}
- if(data.type==='down')held=k;
- busy=true;
- const task=sequence=sequence.then(async()=>{
-  if(gen!==runGen||mode!=='live')return;
-  try{await api('input',data)}
-  catch(e){if(gen===runGen){endControl();tell(e.message)}}
-  finally{if(gen===runGen&&sequence===task)busy=false}
- });
-}
 function vector(i,send,code){
  const b=list()[i],el=pins.children[i],dir=dirs.map(k=>+active.has(k));
  dir.forEach((v,j)=>el.children[j].classList.toggle('active',!!v));
@@ -416,7 +322,7 @@ function vector(i,send,code){
  if(send&&(dx||dy)){
   const xx=clamp(b.x+dx*b.size/100/ratio),yy=clamp(b.y+dy*b.size/100);
   feedback(b.name+' · '+dirs.filter(k=>active.has(k)).map(pretty).join(' + '));
-  ripple(xx,yy);transmit({type:'swipe',x:b.x,y:b.y,xx,yy},code)
+  ripple(xx,yy)
  }
 }
 function keyPress(k){
@@ -425,12 +331,11 @@ function keyPress(k){
  active.add(k);let b=list()[i];
  if(b.kind==='stick')return vector(i,true,k);
  flag(i,true);feedback(b.name+' · '+pretty(k));ripple(b.x,b.y);
- if(b.kind!=='cam')transmit({type:b.kind==='hold'?'down':'tap',x:b.x,y:b.y},k)
 }
 function keyRelease(k){
  if(!active.delete(k))return;let i=indexOf(k);if(i<0)return;
  if(list()[i].kind==='stick')vector(i,false,k);
- else{flag(i,false);if(list()[i].kind==='hold')transmit({type:'up'},k)}
+ else flag(i,false)
 }
 window.addEventListener('keydown',e=>{
  if($('capture').open){if(!['Escape','Tab'].includes(e.key)){e.preventDefault();if(!e.repeat&&!e.metaKey&&!e.altKey&&!e.ctrlKey)bind(e.code)}return}
@@ -468,40 +373,29 @@ window.addEventListener('mousemove',e=>{
 window.addEventListener('mouseup',e=>{
  if(e.button===1&&camDrag){
   let p=endpoint(e);camDrag=null;pins.children[indexOf('Drag')].style.transform='';keyRelease('Drag');
-  if(Math.hypot(p.xx-p.x,p.yy-p.y)>.004){ripple(p.xx,p.yy);transmit(p,'Drag')}
+  if(Math.hypot(p.xx-p.x,p.yy-p.y)>.004)ripple(p.xx,p.yy)
  }else keyRelease('Mouse'+e.button)
 });
 function enter(type){
- mode=type;runGen++;sequence=Promise.resolve();active.clear();held='';busy=false;
- if(type==='live')put('linkmsg','USB · Enviando gestos');document.body.classList.add('playing');show('end');show('run');show('live',false);
+ mode=type;runGen++;active.clear();
+ document.body.classList.add('playing');show('end');show('run');
  $('connect').disabled=$('help').disabled=$('mapbtn').disabled=true;
  stage.classList.remove('edit','hide');stage.classList.add('run');pins.style.pointerEvents='';$('visible').innerHTML=ico('eye');
  select(selected);put('coords','Esc · Salir');put('hint','M1 izquierdo   ·   M2 derecho   ·   M3 rueda + arrastre');
  put('modetext',type==='test'?'Prueba local':'Control USB activo');
  put('runinstructions',type==='test'?'Los controles se iluminan sin enviar toques. Prueba WASD y los clics dentro de la pantalla.':'Un gesto por vez. WASD desliza una vez por pulsación. M3 envía el gesto al soltar. Los toques se liberan al salir.');
- feedback('Pulsa una tecla');stage.focus({preventScroll:true});if(type==='live')heartbeat(runGen)
-}
-async function heartbeat(gen){
- if(mode!=='live'||gen!==runGen)return;
- try{await api('pulse');if(gen===runGen)pulse=setTimeout(()=>heartbeat(gen),1500)}
- catch(e){if(gen===runGen){endControl();tell(e.message)}}
+ feedback('Pulsa una tecla');stage.focus({preventScroll:true})
 }
 function endControl(){
  if(mode==='edit')return;
- let was=mode;mode='edit';runGen++;clearTimeout(pulse);if(was==='live')api('stop').catch(()=>tell('Comprueba que Mirract haya liberado el control.'));
- active.clear();camDrag=null;busy=false;held='';document.body.classList.remove('playing');
+ mode='edit';runGen++;
+ active.clear();camDrag=null;document.body.classList.remove('playing');
  show('end',false);show('run',false);$('connect').disabled=$('help').disabled=$('mapbtn').disabled=false;
  stage.classList.remove('run','hide');stage.classList.add('edit');pins.style.pointerEvents='';$('visible').innerHTML=ico('eye');
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
  render();usbUI()
 }
 $('test').onclick=()=>enter('test');$('end').onclick=endControl;
-$('live').onclick=()=>confirmBox('¿Activar los toques en el iPhone?','Envía gestos reales a la app visible del iPhone. Úsalo solo con apps que lo permitan. Garena puede suspender cuentas por herramientas no autorizadas. Pulsa Esc para detenerlo.',async()=>{
- if(!connected||!allow)return;
- const gen=frameGen;$('live').disabled=true;$('test').disabled=true;
- try{await api('start');if(document.hasFocus()&&gen===frameGen&&connected&&mode==='edit'&&!document.querySelector('dialog[open]'))enter('live');else await api('stop')}
- catch(e){tell(e.message)}finally{$('live').disabled=$('test').disabled=false}
-},'Activar USB');
 $('fullscreen').onclick=async()=>{
  try{if(document.fullscreenElement)await document.exitFullscreen();else await $('zone').requestFullscreen()}
  catch{tell('Tu navegador no pudo ampliar la pantalla.')}
@@ -512,7 +406,6 @@ document.addEventListener('fullscreenchange',()=>{
 });
 window.addEventListener('blur',()=>{endDrag();endControl()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)endControl()});
-window.addEventListener('pagehide',()=>{if(localKey)api('close').catch(()=>{})});
 window.addEventListener('resize',()=>{stage.style.maxWidth=innerHeight*(document.fullscreenElement?1:.68)*ratio+'px'});
 // Mapeo de teclado: ajustes rápidos del perfil.
 const special=kind=>list().find(b=>b.kind===kind);
@@ -521,8 +414,8 @@ let picking=null;
 function renderMapping(){
  const o=opts(),stick=special('stick'),cam=special('cam');
  $('mapEnabled').checked=o.enabled;$('mapBlock').checked=o.block;$('mapWasd').checked=o.wasd;$('mapInvert').checked=o.invert;
- const st=$('mapStatus');st.className='mapstatus'+(o.enabled?(connected?' ok':''):' warn');
- st.textContent=!o.enabled?'Mapeo desactivado: las teclas no envían gestos.':connected?'Listo: '+$('source').textContent+'. Pulsa Probar o Control USB para jugar.':'Esperando un dispositivo: selecciona y conecta un iPhone/iPad.';
+ const st=$('mapStatus');st.className='mapstatus'+(o.enabled?' ok':' warn');
+ st.textContent=o.enabled?'Activo: se aplicará al iPhone conectado en Pulso.exe al importar el perfil.':'Mapeo desactivado: las teclas no envían gestos.';
  $('wasdCard').classList.toggle('off',!o.wasd);
  put('stickPos',stick?'X '+Math.round(stick.x*100)+'%   Y '+Math.round(stick.y*100)+'%':'Sin palanca');
  put('camPos',cam?'X '+Math.round(cam.x*100)+'%   Y '+Math.round(cam.y*100)+'%':'Sin cámara');
@@ -572,17 +465,4 @@ stage.addEventListener('pointerdown',e=>{
 window.addEventListener('keydown',e=>{if(picking&&e.key==='Escape'){e.preventDefault();endPick();$('mapping').showModal()}},true);
 sizeStage();render();usbUI();
 
-async function presence(){
- if(!connected&&!document.hidden){
-  try{
-   const state=await api('presence');
-   if(!connected){
-    const msg={iphone:'iPhone detectado',mobile:'Móvil Apple detectado',none:'Sin detectar por USB',unknown:'Sin conexión'};
-    put('linkmsg',msg[state.usb]||'Sin conexión');$('link').classList.toggle('on',['iphone','mobile'].includes(state.usb))
-   }
-  }catch{if(!connected)put('linkmsg','Programa local cerrado')}
- }
- setTimeout(presence,4500)
-}
-if(localKey)presence()
 </script></body></html>

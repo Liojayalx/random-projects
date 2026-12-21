@@ -124,6 +124,8 @@
             <TextBlock Visibility="{DynamicResource InterfaceDescriptionsVisibility}" Text="{DynamicResource MappingAutoSave}" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"
                 FontSize="{DynamicResource CaptionFontSize}" Margin="0,4,0,8"/>
             <WrapPanel HorizontalAlignment="Right">
+                <Button Content="{DynamicResource PulsoImportProfile}" Click="OnImportPulsoClick" MinWidth="90" Margin="0,0,8,0"
+                    AutomationProperties.AutomationId="PulsoImportProfile"/>
                 <Button Content="{DynamicResource Close}" Click="OnCloseClick" MinWidth="90" Margin="0,0,8,0"/>
                 <Button Content="{DynamicResource MappingAdd}" Click="OnAddClick" Style="{StaticResource PrimaryButton}"
                     MinWidth="130" AutomationProperties.AutomationId="MappingAdd"/>

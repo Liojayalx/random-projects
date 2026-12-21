@@ -1469,6 +1469,11 @@
     <system:String x:Key="MappingEmpty">还没有自定义按键。点击「添加映射」设置触控动作。</system:String>
     <system:String x:Key="MappingAutoSave">列表更改自动保存；编辑中的映射需点击「保存」。</system:String>
     <system:String x:Key="MappingAdd">添加映射</system:String>
+    <system:String x:Key="PulsoImportProfile">导入 PULSO 配置</system:String>
+    <system:String x:Key="PulsoImportFilter">PULSO 配置</system:String>
+    <system:String x:Key="PulsoImportDone">已导入“{0}”：{1} 个按键映射以及摇杆和视角设置。</system:String>
+    <system:String x:Key="PulsoImportSkipped">未导入（鼠标按键或 WASD 占用的按键）：{0}</system:String>
+    <system:String x:Key="PulsoImportInvalid">此文件不是有效的 PULSO 配置。</system:String>
     <system:String x:Key="MappingEdit">编辑</system:String>
     <system:String x:Key="MappingDelete">删除</system:String>
     <system:String x:Key="MappingDeleteConfirm">删除按键「{0}」的映射？</system:String>

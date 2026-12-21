@@ -200,6 +200,35 @@ public partial class KeyboardMappingWindow : IPhoneMirror.UI.Controls.RoundedWin
         Save(next, "mapping_edited");
     }
     private void OnAddClick(object sender, RoutedEventArgs e) => Edit(null);
+
+    // Loads a profile designed in the PULSO control editor into the native mapping.
+    private void OnImportPulsoClick(object sender, RoutedEventArgs e)
+    {
+        if (IsEditing) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Filter = LocalizationService.Get("PulsoImportFilter") + " (*.json)|*.json",
+            CheckFileExists = true,
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            var file = new System.IO.FileInfo(dialog.FileName);
+            if (file.Length > PulsoProfileImport.MaximumBytes) throw new System.IO.InvalidDataException();
+            var result = PulsoProfileImport.Import(System.IO.File.ReadAllText(file.FullName), _settings);
+            if (Save(result.Settings, "pulso_profile_imported") is not null) return;
+            var message = LocalizationService.Format("PulsoImportDone", result.Name, result.Imported);
+            if (result.Skipped.Count > 0)
+                message += Environment.NewLine + LocalizationService.Format("PulsoImportSkipped", string.Join(", ", result.Skipped));
+            MessageBox.Show(this, message, LocalizationService.Get("PulsoImportProfile"), MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception error) when (error is System.IO.IOException or System.IO.InvalidDataException or
+                                      System.Text.Json.JsonException or UnauthorizedAccessException)
+        {
+            ErrorText.Text = LocalizationService.Get("PulsoImportInvalid");
+            DiagnosticLogger.Warning("keyboard_mapping", "pulso_profile_rejected", ("type", error.GetType().Name));
+        }
+    }
     private void OnEditClick(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is KeyboardMappingRow row) Edit(row.Entry);

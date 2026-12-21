@@ -248,6 +248,7 @@ if (args is ["--issue-media", var verifiedFfmpeg])
 
 await UxPlayComponentTests.RunAsync();
 await MediaOutputCoordinatorTests.RunAsync();
+PulsoProfileImportTests.Run();
 if (args is ["--uxplay-component"]) return;
 if (args is ["--component-public-uxplay", var uxplayPublicOutput])
 {
