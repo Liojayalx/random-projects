@@ -109,11 +109,53 @@ jobs:
           MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
         run: |
           ./scripts/build_coredevice_decoder.ps1 -MsysRoot $env:MSYS2_ROOT
-          ./build.ps1 -Configuration Release
+          ./build.ps1 -Configuration Release -IncludeUxPlayRuntime
 
       - name: Verify control handshake and process lifecycle without a phone
         shell: pwsh
         run: ./scripts/test_control_lifecycle.ps1
+
+      - name: Smoke-test Pulso.exe (GUI subsystem, bundle, starts, no loopback API listener)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $PWD 'outputs/iPhoneMirror'
+          $exe = Join-Path $root 'Pulso.exe'
+          foreach ($f in @('Pulso.exe', 'Pulso.dll', 'iPhoneMirror.Driver.exe', 'tools/iUsbBridge.exe', 'LICENSE', 'THIRD_PARTY_NOTICES.md')) {
+            $hit = Get-Item -LiteralPath (Join-Path $root $f) -ErrorAction SilentlyContinue
+            if (-not $hit) { throw "Missing from bundle: $f" }
+            "bundle: $($hit.FullName.Substring($root.Length + 1))"
+          }
+          if (Get-ChildItem -LiteralPath $root -Recurse -File -Filter 'iPhoneMirror.exe') { throw 'Old iPhoneMirror.exe still shipped.' }
+          foreach ($pe in @($exe, (Join-Path $root 'iPhoneMirror.Driver.exe'))) {
+            $bytes = [IO.File]::ReadAllBytes($pe)
+            $offset = [BitConverter]::ToInt32($bytes, 0x3C)
+            $subsystem = [BitConverter]::ToUInt16($bytes, $offset + 24 + 68)
+            if ($subsystem -ne 2) { throw "$pe is not a GUI (windowed) executable: subsystem $subsystem" }
+            "gui-subsystem: $(Split-Path $pe -Leaf)"
+          }
+          $info = (Get-Item $exe).VersionInfo
+          if ($info.ProductName -ne 'PULSO') { throw "ProductName is '$($info.ProductName)'" }
+          $before = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess)
+          $p = Start-Process -FilePath $exe -PassThru
+          try {
+            Start-Sleep -Seconds 25
+            if ($p.HasExited) { throw "Pulso.exe exited early with code $($p.ExitCode)" }
+            $ids = @($p.Id) + @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | Select-Object -ExpandProperty ProcessId)
+            $listeners = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess })
+            $listeners | Format-Table LocalAddress, LocalPort, OwningProcess | Out-String | Write-Host
+            # AirPlay/DLNA receivers listen on the LAN by design; a loopback-only listener would be a local API.
+            $api = @($listeners | Where-Object { $_.LocalPort -eq 17890 -or $_.LocalAddress -in '127.0.0.1', '::1' })
+            if ($api.Count -ne 0) { throw "Pulso opened loopback/API listeners: $($api.LocalPort -join ', ')" }
+            $consoles = @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | Where-Object { $_.Name -in 'cmd.exe','powershell.exe','pwsh.exe','conhost.exe' })
+            if ($consoles.Count -ne 0) { throw "Pulso spawned console processes: $($consoles.Name -join ', ')" }
+            $p.Refresh()
+            "running: pid $($p.Id), window '$($p.MainWindowTitle)', children: $((Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)").Name -join ', ')"
+          }
+          finally {
+            Get-CimInstance Win32_Process -Filter "ParentProcessId=$($p.Id)" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          }
 
       - name: Build Bluetooth HID stress tool
         shell: pwsh
