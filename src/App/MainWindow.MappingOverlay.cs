@@ -8,6 +8,32 @@ public partial class MainWindow
 {
     private readonly Dictionary<nint, KeyboardMappingOverlayWindow> _mappingOverlays = [];
     private MappingPositionPick? _mappingPick;
+    private bool _mappingEditMode;
+
+    private void OnEditControlsClick(object sender, RoutedEventArgs e) => SetMappingEditMode(!_mappingEditMode);
+
+    // BlueStacks-style: edit key spots directly on the mirrored phone.
+    private void SetMappingEditMode(bool on)
+    {
+        if (_mappingEditMode == on) return;
+        _mappingEditMode = on;
+        if (on)
+        {
+            CancelMappedGesture();
+            _mappingTimer?.Start();
+        }
+        RefreshMappingOverlays();
+        if (on && _mappingOverlays.Count == 0)
+        {
+            _mappingEditMode = false;
+            MessageBox.Show(this, Localization.LocalizationService.Get("MappingPickNoPreview"),
+                Localization.LocalizationService.Get("MappingEditButton"), MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        if (_mappingEditMode) return;
+        foreach (var overlay in _mappingOverlays.Values) overlay.EndEdit();
+        if (!_mappingSettings.HasActiveMappings) _mappingTimer?.Stop();
+        RefreshMappingOverlays();
+    }
 
     private List<MappingPreviewSurface> MappingSurfaces()
     {
@@ -79,7 +105,7 @@ public partial class MainWindow
 
     private void RefreshMappingOverlays()
     {
-        var surfaces = _mappingSettings.HasActiveMappings || _mappingPick is not null ? MappingSurfaces() : [];
+        var surfaces = _mappingSettings.HasActiveMappings || _mappingPick is not null || _mappingEditMode ? MappingSurfaces() : [];
         if (_mappingPick is { } pick && !surfaces.Contains(pick.Surface))
         {
             CancelMappingPositionPick();
@@ -98,8 +124,10 @@ public partial class MainWindow
                 overlay = new KeyboardMappingOverlayWindow(surface);
                 _mappingOverlays[surface.Window] = overlay;
             }
-            overlay.Update(surface, _mappingSettings.Enabled ? _mappingSettings.Mappings : [],
-                _mappingSettings.Enabled ? _mappingSettings.Game : null);
+            var showAll = _mappingSettings.Enabled || _mappingEditMode;
+            overlay.Update(surface, showAll ? _mappingSettings.Mappings : [], showAll ? _mappingSettings.Game : null);
+            if (_mappingEditMode && !overlay.IsEditing && _mappingPick is null)
+                overlay.BeginEdit(() => _mappingSettings, ApplyKeyboardMapping, () => SetMappingEditMode(false));
         }
     }
 }

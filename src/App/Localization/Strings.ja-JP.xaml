@@ -1474,6 +1474,12 @@
     <system:String x:Key="PulsoImportDone">「{0}」を読み込みました: キー割り当て {1} 件とスティック・カメラ設定。</system:String>
     <system:String x:Key="PulsoImportSkipped">読み込まれなかった項目 (マウスボタンまたは WASD 用キー): {0}</system:String>
     <system:String x:Key="PulsoImportInvalid">このファイルは有効な PULSO プロファイルではありません。</system:String>
+    <system:String x:Key="MappingEditButton">コントロール編集</system:String>
+    <system:String x:Key="MappingEditButtonHelp">ゲームのキーをスマートフォン画面上に直接配置します (BlueStacks 方式)。</system:String>
+    <system:String x:Key="MappingEditBanner">画面をクリックしてキーを追加 · キーにカーソルを合わせて別のキーを押すと変更 · Del で削除 · ドラッグで移動 · Esc で終了</system:String>
+    <system:String x:Key="MappingEditPending">この位置のキーを押してください ({0}) · 右クリック = M2 · Tab でタップ/長押し切替 · Esc でキャンセル</system:String>
+    <system:String x:Key="MappingEditHold">長押し</system:String>
+    <system:String x:Key="MappingEditTap">タップ</system:String>
     <system:String x:Key="PulsoEditorOpen">PULSO エディター</system:String>
     <system:String x:Key="PulsoEditorTitle">PULSO コントロールエディター</system:String>
     <system:String x:Key="PulsoEditorUnavailable">PULSO エディターには Microsoft Edge WebView2 Runtime が必要です (Windows 11 と最新の Windows 10 に含まれています)。Microsoft からインストールしてから再試行してください。エクスポートしたプロファイルの読み込みは引き続き使えます。</system:String>

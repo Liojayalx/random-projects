@@ -1464,6 +1464,12 @@
     <system:String x:Key="PulsoImportDone">Se importó «{0}»: {1} teclas, más la palanca y la cámara.</system:String>
     <system:String x:Key="PulsoImportSkipped">No importadas (botones del ratón o teclas de WASD): {0}</system:String>
     <system:String x:Key="PulsoImportInvalid">El archivo no es un perfil de Pulso válido.</system:String>
+    <system:String x:Key="MappingEditButton">Editar controles</system:String>
+    <system:String x:Key="MappingEditButtonHelp">Coloca las teclas del juego directamente sobre la pantalla del teléfono (como BlueStacks).</system:String>
+    <system:String x:Key="MappingEditBanner">Haz clic en el teléfono para añadir una tecla · pasa el ratón sobre una y pulsa otra para cambiarla · Supr la borra · arrastra para mover · Esc para terminar</system:String>
+    <system:String x:Key="MappingEditPending">Pulsa una tecla para este punto ({0}) · clic derecho = M2 · Tab cambia toque/mantener · Esc cancela</system:String>
+    <system:String x:Key="MappingEditHold">Mantener</system:String>
+    <system:String x:Key="MappingEditTap">Toque</system:String>
     <system:String x:Key="PulsoEditorOpen">Editor PULSO</system:String>
     <system:String x:Key="PulsoEditorTitle">Editor de controles PULSO</system:String>
     <system:String x:Key="PulsoEditorUnavailable">El editor PULSO necesita Microsoft Edge WebView2 Runtime, incluido en Windows 11 y en Windows 10 actualizado. Instálalo desde Microsoft y vuelve a intentarlo. También puedes importar un perfil exportado.</system:String>

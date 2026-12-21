@@ -1474,6 +1474,12 @@
     <system:String x:Key="PulsoImportDone">已匯入「{0}」：{1} 個按鍵映射以及搖桿和視角設定。</system:String>
     <system:String x:Key="PulsoImportSkipped">未匯入（滑鼠按鍵或 WASD 佔用的按鍵）：{0}</system:String>
     <system:String x:Key="PulsoImportInvalid">此檔案不是有效的 PULSO 設定檔。</system:String>
+    <system:String x:Key="MappingEditButton">編輯按鍵</system:String>
+    <system:String x:Key="MappingEditButtonHelp">直接在手機畫面上放置遊戲按鍵（類似 BlueStacks）。</system:String>
+    <system:String x:Key="MappingEditBanner">點擊手機畫面新增按鍵 · 懸停在按鍵上按下其他鍵即可變更 · Del 刪除 · 拖曳移動 · Esc 完成</system:String>
+    <system:String x:Key="MappingEditPending">為此位置按下一個鍵（{0}）· 右鍵 = M2 · Tab 切換點擊/按住 · Esc 取消</system:String>
+    <system:String x:Key="MappingEditHold">按住</system:String>
+    <system:String x:Key="MappingEditTap">點擊</system:String>
     <system:String x:Key="PulsoEditorOpen">PULSO 編輯器</system:String>
     <system:String x:Key="PulsoEditorTitle">PULSO 控制編輯器</system:String>
     <system:String x:Key="PulsoEditorUnavailable">PULSO 編輯器需要 Microsoft Edge WebView2 Runtime（Windows 11 及最新 Windows 10 已內建）。請從 Microsoft 安裝後再試。仍可匯入已匯出的設定檔。</system:String>

@@ -1474,6 +1474,12 @@
     <system:String x:Key="PulsoImportDone">Imported "{0}": {1} key mappings plus joystick and camera settings.</system:String>
     <system:String x:Key="PulsoImportSkipped">Not imported (mouse buttons or keys reserved for WASD): {0}</system:String>
     <system:String x:Key="PulsoImportInvalid">This file is not a valid PULSO profile.</system:String>
+    <system:String x:Key="MappingEditButton">Edit controls</system:String>
+    <system:String x:Key="MappingEditButtonHelp">Place game keys directly on the phone screen (BlueStacks-style).</system:String>
+    <system:String x:Key="MappingEditBanner">Click the phone to add a key · hover a key and press another to change it · Del removes · drag to move · Esc to finish</system:String>
+    <system:String x:Key="MappingEditPending">Press a key for this spot ({0}) · right-click = M2 · Tab switches tap/hold · Esc cancels</system:String>
+    <system:String x:Key="MappingEditHold">Hold</system:String>
+    <system:String x:Key="MappingEditTap">Tap</system:String>
     <system:String x:Key="PulsoEditorOpen">PULSO editor</system:String>
     <system:String x:Key="PulsoEditorTitle">PULSO control editor</system:String>
     <system:String x:Key="PulsoEditorUnavailable">The PULSO editor needs the Microsoft Edge WebView2 Runtime, which is included with Windows 11 and current Windows 10. Install it from Microsoft, then try again. You can still import an exported profile.</system:String>

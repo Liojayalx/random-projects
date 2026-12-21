@@ -49,6 +49,7 @@ internal sealed partial class KeyboardMappingOverlayWindow : Window
         var root = new Grid();
         root.Children.Add(_visual);
         InitializePickingToolbar();
+        InitializeEditing();
         Content = root;
         new WindowInteropHelper(this).Owner = surface.Owner;
         SourceInitialized += (_, _) =>
@@ -234,20 +235,20 @@ internal sealed partial class KeyboardMappingOverlayWindow : Window
 
     private void ApplyInputMode()
     {
-        IsHitTestVisible = IsPicking;
+        IsHitTestVisible = Interactive;
         // Layered HWNDs hit-test transparent pixels in the compositor. A
         // one-alpha fill makes the video area pickable without dimming it.
-        Background = IsPicking ? new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)) : Brushes.Transparent;
+        Background = Interactive ? new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)) : Brushes.Transparent;
         var handle = _source?.Handle ?? 0;
         if (handle == 0) return;
         const long mask = 0x20 | 0x08000000;
         var style = GetWindowLongPtrW(handle, -20).ToInt64();
-        SetWindowLongPtrW(handle, -20, (nint)(IsPicking ? style & ~mask : style | mask));
+        SetWindowLongPtrW(handle, -20, (nint)(Interactive ? style & ~mask : style | mask));
     }
 
     private nint Hook(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
     {
-        if (message == 0x0084 && !IsPicking) { handled = true; return -1; }
+        if (message == 0x0084 && !Interactive) { handled = true; return -1; }
         return 0;
     }
 
@@ -281,11 +282,12 @@ internal sealed partial class KeyboardMappingOverlayWindow : Window
                 ? owner._entries.Append(center) : owner._entries;
             foreach (var entry in entries.Where(e => e.Enabled))
             {
-                var point = entry.DeviceCoordinates ? owner.Surface.ToPreview(entry.X, entry.Y) : (entry.X, entry.Y);
+                var point = owner._editDrag is { } drag && drag.Id == entry.Id ? drag.Point
+                    : entry.DeviceCoordinates ? owner.Surface.ToPreview(entry.X, entry.Y) : (entry.X, entry.Y);
                 var start = owner.Project(point.Item1, point.Item2);
                 var hovered = owner._cursor is { } cursor && (owner.Project(cursor.X, cursor.Y) - start).Length < 24 * scale;
                 var selected = entry.Id == owner._pick?.Entry.Id;
-                dc.PushOpacity(selected ? 1 : owner.IsPicking ? .45 : hovered ? 1 : .8);
+                dc.PushOpacity(selected || owner.IsEditing ? 1 : owner.IsPicking ? .45 : hovered ? 1 : .8);
                 if (entry.IsSwipe)
                 {
                     var endpoint = entry.EndPoint;
@@ -320,6 +322,7 @@ internal sealed partial class KeyboardMappingOverlayWindow : Window
                 DrawTag(dc, "F2", look, background, accent, foreground, scale);
                 dc.Pop();
             }
+            if (owner.IsEditing && !owner.IsPicking) owner.DrawEdit(dc, this, accent, background, foreground);
             if (owner.IsPicking && owner._cursor is { } current)
             {
                 var point = owner.Project(current.X, current.Y);

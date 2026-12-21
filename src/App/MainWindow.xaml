@@ -1526,6 +1526,17 @@
                                     <TextBlock Text="{DynamicResource Screenshot}" Margin="6,0,0,0"/>
                                 </StackPanel>
                             </Button>
+                            <Button x:Name="QuickEditControlsButton" Click="OnEditControlsClick"
+                                    Style="{StaticResource PreviewToolButton}"
+                                    IsEnabled="{Binding CanUseVisualPreviewTools}"
+                                    ToolTip="{DynamicResource MappingEditButtonHelp}"
+                                    AutomationProperties.Name="{DynamicResource MappingEditButton}"
+                                    AutomationProperties.AutomationId="QuickEditControlsButton">
+                                <StackPanel Orientation="Horizontal">
+                                    <controls:ThemedSymbolIcon Style="{StaticResource ButtonSymbolIcon}" Symbol="Keyboard20" FontSize="15"/>
+                                    <TextBlock Text="{DynamicResource MappingEditButton}" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Button>
                             <Button x:Name="QuickCopyScreenTextButton" Click="OnSelectScreenTextClick"
                                     Style="{StaticResource PreviewToolButton}"
                                     IsEnabled="{Binding CanUseVisualPreviewTools}"

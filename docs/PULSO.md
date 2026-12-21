@@ -35,6 +35,16 @@ The editor is built into `Pulso.exe`. Open **Settings → Control → Keyboard m
 
 Outside the app, you can also select **Exportar perfil** in the editor. Then, in `Pulso.exe`, open **Settings → Control → Keyboard mapping → Import PULSO profile**. The app converts the profile into its native mapping (`src/App/Services/PulsoProfileImport.cs`) and sends the gestures over USB with real multitouch. M1/M2 bindings fire while F2 mouse aiming is on (the game camera owns the mouse); otherwise a click taps the phone where you click.
 
+## Edit controls on the phone (BlueStacks-style)
+
+While mirroring, select **Edit controls** in the top bar. The mirrored phone becomes the editor:
+- Click the screen and press a key to add a spot. **Tab** switches between tap and hold, and right-click assigns M2.
+- Hover over a spot and press another key to change it. **Del** removes the spot.
+- Drag a spot to move it.
+- **Esc** finishes editing.
+
+Every change saves immediately through the normal mapping validation, which checks conflicts, duplicates and the WASD reservation. During play, the same layer shows the keys and the WASD and F2 hints over the game.
+
 ## How it works
 
 ```mermaid
