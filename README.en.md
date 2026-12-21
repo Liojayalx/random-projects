@@ -163,35 +163,4 @@ flowchart LR
 
 See the [architecture guide](docs/en/ARCHITECTURE.md) for protocols, process communication, and detailed data flow.
 
-## Get involved
 
-Report bugs and suggest features through [GitHub Issues](https://github.com/RayrenSX/iPhoneMirror/issues), or join **QQ group 1050045279** to discuss the app. Include the app version, Windows / iOS versions, connection type, and reproduction steps. Redact device identifiers and personal information from logs.
-
-Contributions can start with documentation, translations, device compatibility reports, or a focused bug fix. Read the [contribution guide](CONTRIBUTING.md) before sending code. See [development and testing](docs/en/DEVELOPMENT.md) for the build environment and validation, and [architecture](docs/en/ARCHITECTURE.md) for the modules.
-
-Report security vulnerabilities [privately](https://github.com/RayrenSX/iPhoneMirror/security/advisories/new).
-
-## Support development
-
-Mirract is free and open source. Donations are optional and support development and maintenance; all features remain free.
-
-[PayPal](docs/en/DONATE.md#paypal) · [WeChat Pay and Alipay](docs/en/DONATE.md#wechat-pay-and-alipay)
-
-Stars, feedback, and contributions are appreciated too.
-
-## Community ports
-
-Thanks to the developers bringing Mirract to more platforms. These ports are independently maintained; see each project for features, downloads, and compatibility.
-
-| Platform | Maintainer | Project |
-|---|---|---|
-| Linux | [@furruka](https://github.com/furruka) | [Repository](https://github.com/furruka/iPhoneMirror) · [Port notes](https://github.com/furruka/iPhoneMirror/blob/linux-port/docs/LINUX_PORT.md) |
-| HarmonyOS (PC) | [@zhangziqizZ](https://github.com/zhangziqizZ) / Bilibili @Fantasy_zzq | [Repository](https://github.com/zhangziqizZ/iPhoneMirror) · [Port notes](https://github.com/zhangziqizZ/iPhoneMirror/blob/main/docs/移植说明.md) |
-
-## License and acknowledgments
-
-Mirract's original code is licensed under [GPL-3.0-only](LICENSE). Distributing modified versions requires compliance with GPLv3 source, notice, and same-license distribution obligations. Third-party components retain their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md).
-
-Thanks to [danielpaulus/quicktime_video_hack](https://github.com/danielpaulus/quicktime_video_hack) and [chotgpt/quicktime_video_hack_windows](https://github.com/chotgpt/quicktime_video_hack_windows) for protocol research references.
-
-Apple, iPhone, iOS, and QuickTime are trademarks of Apple Inc. This project is not affiliated with, sponsored by, or endorsed by Apple Inc.
