@@ -24,7 +24,7 @@ internal static class FrameComponents
             !package.ReleaseTag.StartsWith('v') || !SemanticVersion.TryParse(package.ReleaseTag, out _) ||
             package.Name != $"Mirract-FrameGeneration-v{package.Version}-x64.zip" ||
             package.Url != (OfflineOnly ? "" :
-                $"https://github.com/Liojayalx/Spotify-/releases/download/{package.ReleaseTag}/{package.Name}") ||
+                $"https://github.com/RayrenSX/iPhoneMirror/releases/download/{package.ReleaseTag}/{package.Name}") ||
             package.Sha256.Length != 64 || !package.Sha256.All(Uri.IsHexDigit) || package.Size is <= 0 or > 500_000_000)
             throw new InvalidDataException("Invalid frame generation package.");
         foreach (var file in package.Files) ComponentCache.ValidateRelativePath(file.Path);

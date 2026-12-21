@@ -100,11 +100,11 @@ internal static class ReleaseParser
                     asset.Name.StartsWith("Mirract-FrameGeneration-v", StringComparison.Ordinal) &&
                     asset.Name.EndsWith("-x64.zip", StringComparison.Ordinal) &&
                     asset.DownloadUri.AbsoluteUri ==
-                        $"https://github.com/Liojayalx/Spotify-/releases/download/{tag}/{asset.Name}"),
+                        $"https://github.com/RayrenSX/iPhoneMirror/releases/download/{tag}/{asset.Name}"),
                 UxPlayAsset = assets.FirstOrDefault(asset =>
                     IsUxPlayAssetName(asset.Name, tag) &&
                     asset.DownloadUri.AbsoluteUri ==
-                        $"https://github.com/Liojayalx/Spotify-/releases/download/{tag}/{asset.Name}"),
+                        $"https://github.com/RayrenSX/iPhoneMirror/releases/download/{tag}/{asset.Name}"),
             };
             if (Uri.TryCreate(GetOptionalString(element, "html_url"), UriKind.Absolute,
                     out var releaseUrl) && IsTrustedReleasePageUri(releaseUrl))
@@ -217,9 +217,13 @@ internal static class ReleaseParser
         uri.IsAbsoluteUri &&
         uri.Scheme == Uri.UriSchemeHttps &&
         uri.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase) &&
-        uri.AbsolutePath.StartsWith(
+        // PULSO app updates come from this repository; optional components stay hash-pinned to upstream Mirract.
+        (uri.AbsolutePath.StartsWith(
             "/Liojayalx/Spotify-/releases/download/",
-            StringComparison.OrdinalIgnoreCase);
+            StringComparison.OrdinalIgnoreCase) ||
+         uri.AbsolutePath.StartsWith(
+            "/RayrenSX/iPhoneMirror/releases/download/",
+            StringComparison.OrdinalIgnoreCase));
 
     private static bool IsTrustedReleasePageUri(Uri uri) =>
         uri.IsAbsoluteUri && uri.Scheme == Uri.UriSchemeHttps &&

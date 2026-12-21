@@ -177,7 +177,7 @@ internal static partial class ComponentDownloadNetworkTests
             var directory = Path.Combine(output, $"{(proxy ? "proxy" : "direct")}-{asset.Version}-{round}");
             using var client = new GitHubReleaseClient(http, directory);
             SemanticVersion.TryParse(asset.Version, out var version);
-            var releaseAsset = new ReleaseAsset(asset.Name, new Uri($"https://github.com/Liojayalx/Spotify-/releases/download/v{asset.Version}/{asset.Name}"), asset.Size, asset.Hash);
+            var releaseAsset = new ReleaseAsset(asset.Name, new Uri($"https://github.com/RayrenSX/iPhoneMirror/releases/download/v{asset.Version}/{asset.Name}"), asset.Size, asset.Hash);
             var release = new ReleaseInfo("v" + asset.Version, "Public transport test", "", DateTimeOffset.MinValue, version, false, null, releaseAsset, null);
             var watch = Stopwatch.StartNew();
             using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(largeOnly ? 10 : 4));

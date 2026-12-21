@@ -158,9 +158,9 @@ internal static class UxPlayComponentTests
             Check(mirrors.Count > 1 && mirrors[0].Host != "github.com" && mirrors[^1] == asset.DownloadUri, "mirror acceleration with upstream fallback");
             var release = ReleaseParser.ParseLatest("""
                 [{"tag_name":"v1.2.3","name":"test","draft":false,"prerelease":false,"assets":[
-                {"name":"iPhoneMirror-UxPlay-v1.2.3-win-x64.zip","browser_download_url":"https://github.com/Liojayalx/Spotify-/releases/download/v1.2.3/iPhoneMirror-UxPlay-v1.2.3-win-x64.zip","size":20},
-                {"name":"Mirract-FrameGeneration-v1.0.0-win-x64.zip","browser_download_url":"https://github.com/Liojayalx/Spotify-/releases/download/v1.2.3/Mirract-FrameGeneration-v1.0.0-win-x64.zip","size":40},
-                {"name":"iPhoneMirror-v1.2.3-win-x64.zip","browser_download_url":"https://github.com/Liojayalx/Spotify-/releases/download/v1.2.3/iPhoneMirror-v1.2.3-win-x64.zip","size":30}]}]
+                {"name":"iPhoneMirror-UxPlay-v1.2.3-win-x64.zip","browser_download_url":"https://github.com/RayrenSX/iPhoneMirror/releases/download/v1.2.3/iPhoneMirror-UxPlay-v1.2.3-win-x64.zip","size":20},
+                {"name":"Mirract-FrameGeneration-v1.0.0-win-x64.zip","browser_download_url":"https://github.com/RayrenSX/iPhoneMirror/releases/download/v1.2.3/Mirract-FrameGeneration-v1.0.0-win-x64.zip","size":40},
+                {"name":"iPhoneMirror-v1.2.3-win-x64.zip","browser_download_url":"https://github.com/RayrenSX/iPhoneMirror/releases/download/v1.2.3/iPhoneMirror-v1.2.3-win-x64.zip","size":30}]}]
                 """, true, false);
             Check(release?.ZipAsset?.Name == "iPhoneMirror-v1.2.3-win-x64.zip", "updater never installs a component as the application");
             var standalone = descriptor with { Release = "uxplay-v1.2.3",
@@ -171,7 +171,7 @@ internal static class UxPlayComponentTests
             await Reject(() => { UxPlayComponent.ValidateDescriptor(standalone with { Release = "uxplay-v9.9.9" }); return Task.CompletedTask; });
             var componentOnly = ReleaseParser.ParseLatest("""
                 [{"tag_name":"uxplay-v1.2.3","name":"UxPlay","draft":false,"prerelease":true,"assets":[
-                {"name":"iPhoneMirror-UxPlay-v1.2.3-win-x64.zip","browser_download_url":"https://github.com/Liojayalx/Spotify-/releases/download/uxplay-v1.2.3/iPhoneMirror-UxPlay-v1.2.3-win-x64.zip","size":20}]}]
+                {"name":"iPhoneMirror-UxPlay-v1.2.3-win-x64.zip","browser_download_url":"https://github.com/RayrenSX/iPhoneMirror/releases/download/uxplay-v1.2.3/iPhoneMirror-UxPlay-v1.2.3-win-x64.zip","size":20}]}]
                 """, true, true);
             Check(componentOnly is null, "Standalone component releases never appear as application updates");
             Console.WriteLine("UxPlay extraction, cache integrity/links, concurrent installation, cancellation, repair, mirrors and release selection passed.");
@@ -191,7 +191,7 @@ internal static class UxPlayComponentTests
         {
             var name = $"Mirract-UxPlay-v{version}-win-x64.zip";
             return Describe(path, content) with { Version = version, Name = name,
-                Url = $"https://github.com/Liojayalx/Spotify-/releases/download/v{version}/{name}" };
+                Url = $"https://github.com/RayrenSX/iPhoneMirror/releases/download/v{version}/{name}" };
         }
         object Release(ComponentDescriptor component, bool draft = false, bool includeComponent = true,
             bool includeDigest = true, string? tag = null)
@@ -200,9 +200,9 @@ internal static class UxPlayComponentTests
             var assets = new List<object>
             {
                 new { name = $"iPhoneMirror-{tag}-win-x64.zip", size = 100,
-                    browser_download_url = $"https://github.com/Liojayalx/Spotify-/releases/download/{tag}/iPhoneMirror-{tag}-win-x64.zip" },
+                    browser_download_url = $"https://github.com/RayrenSX/iPhoneMirror/releases/download/{tag}/iPhoneMirror-{tag}-win-x64.zip" },
                 new { name = "SHA256SUMS.txt", size = 0,
-                    browser_download_url = $"https://github.com/Liojayalx/Spotify-/releases/download/{tag}/SHA256SUMS.txt" },
+                    browser_download_url = $"https://github.com/RayrenSX/iPhoneMirror/releases/download/{tag}/SHA256SUMS.txt" },
             };
             if (includeComponent) assets.Add(new { name = component.Name, size = component.Size,
                 browser_download_url = component.Url, digest = includeDigest ? "sha256:" + component.Sha256 : null });
@@ -363,7 +363,7 @@ internal static class UxPlayComponentTests
         var frame = older with
         {
             Name = frameName, Release = "v1.2.3",
-            Url = $"https://github.com/Liojayalx/Spotify-/releases/download/v1.2.3/{frameName}"
+            Url = $"https://github.com/RayrenSX/iPhoneMirror/releases/download/v1.2.3/{frameName}"
         };
         var currentFrame = frame with
         {
@@ -450,7 +450,7 @@ internal static class UxPlayComponentTests
     }
     private static ComponentDescriptor Describe(string path, Dictionary<string, byte[]> payload) => new(1, "1.2.3",
         "iPhoneMirror-UxPlay-v1.2.3-win-x64.zip",
-        "https://github.com/Liojayalx/Spotify-/releases/download/v1.2.3/iPhoneMirror-UxPlay-v1.2.3-win-x64.zip",
+        "https://github.com/RayrenSX/iPhoneMirror/releases/download/v1.2.3/iPhoneMirror-UxPlay-v1.2.3-win-x64.zip",
         new FileInfo(path).Length, Hash(File.ReadAllBytes(path)),
         payload.Select(pair => new ComponentFile(pair.Key, pair.Value.Length, Hash(pair.Value))).ToArray());
 }

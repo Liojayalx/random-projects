@@ -47,7 +47,7 @@ internal static class UxPlayComponent
             descriptor.Size is <= 0 or > 200_000_000 || !IsHash(descriptor.Sha256) ||
             !ReleaseParser.IsUxPlayAssetName(descriptor.Name, $"v{descriptor.Version}") ||
             (descriptor.ReleaseTag != $"v{descriptor.Version}" && descriptor.ReleaseTag != $"uxplay-v{descriptor.Version}") ||
-            descriptor.Url != $"https://github.com/Liojayalx/Spotify-/releases/download/{descriptor.ReleaseTag}/{descriptor.Name}" ||
+            descriptor.Url != $"https://github.com/RayrenSX/iPhoneMirror/releases/download/{descriptor.ReleaseTag}/{descriptor.Name}" ||
             descriptor.Files is null || descriptor.Files.Length is < 2 or > 1024)
             throw new InvalidDataException("Invalid UxPlay component metadata.");
         var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
