@@ -1,3 +1,4 @@
+using System.IO;
 using IPhoneMirror.App.Services;
 
 internal static class PulsoProfileImportTests
