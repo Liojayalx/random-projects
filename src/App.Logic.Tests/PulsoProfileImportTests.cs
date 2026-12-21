@@ -26,8 +26,10 @@ internal static class PulsoProfileImportTests
         Check(s.Game is { Enabled: true, StickX: 15, StickY: 71, StickRadius: 14, LookX: 64, LookY: 46, LookSpeed: 150, InvertY: true },
             "game stick/look settings: " + s.Game);
         Check(s.Game.IsValid, "game settings valid");
-        Check(result.Imported == 4 && s.Mappings.Count == 4, "four keyboard bindings imported");
-        Check(result.Skipped.Count == 1 && result.Skipped[0].Contains("Mouse0"), "mouse binding reported as skipped");
+        Check(result.Imported == 5 && s.Mappings.Count == 5, "five bindings imported");
+        Check(result.Skipped.Count == 0, "nothing skipped");
+        var fire = s.Mappings.Single(m => m.Key!.IsMouseButton);
+        Check(fire is { Action: MappedTouchAction.HoldUntilRelease } && fire.Key!.VirtualKey == 0x01, "M1 maps to a held mouse button");
         var jump = s.Mappings.Single(m => m.Key!.VirtualKey == 0x20);
         Check(jump is { Action: MappedTouchAction.Tap, DeviceCoordinates: true } && jump.Key!.ScanCode == 0x39 &&
               Math.Abs(jump.X - 0.931) < 1e-9 && Math.Abs(jump.Y - 0.772) < 1e-9, "space tap position");
@@ -53,7 +55,7 @@ internal static class PulsoProfileImportTests
             try { PulsoProfileImport.Import(bad, current); Check(false, "rejected invalid profile: " + bad[..Math.Min(40, bad.Length)]); }
             catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { }
         }
-        Console.WriteLine("PULSO profile import: settings, game stick/look, key mapping, skipped mouse keys and invalid input passed.");
+        Console.WriteLine("PULSO profile import: settings, game stick/look, key mapping, M1/M2 mouse buttons and invalid input passed.");
     }
 
     private static void Check(bool condition, string name)

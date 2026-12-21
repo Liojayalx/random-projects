@@ -33,7 +33,7 @@ CI also opens the built-in PULSO editor in WebView2, presses **Aplicar a Pulso**
 
 The editor is built into `Pulso.exe`. Open **Settings → Control → Keyboard mapping → PULSO editor**. It runs in its own window (Microsoft WebView2, not a browser), loaded from a copy embedded in the executable and served from a private virtual host with no network or local server. **Aplicar a Pulso** applies the profile directly to the native mapping. If the WebView2 Runtime is missing, which is rare on Windows 10 and 11, PULSO says so, and the import path below still works.
 
-Outside the app, you can also select **Exportar perfil** in the editor. Then, in `Pulso.exe`, open **Settings → Control → Keyboard mapping → Import PULSO profile**. The app converts the profile into its native mapping (`src/App/Services/PulsoProfileImport.cs`) and sends the gestures over USB with real multitouch. Mouse-button bindings (M1/M2) are not imported: the app's mapping supports keyboard keys only. Clicking the preview already taps the phone.
+Outside the app, you can also select **Exportar perfil** in the editor. Then, in `Pulso.exe`, open **Settings → Control → Keyboard mapping → Import PULSO profile**. The app converts the profile into its native mapping (`src/App/Services/PulsoProfileImport.cs`) and sends the gestures over USB with real multitouch. M1/M2 bindings fire while F2 mouse aiming is on (the game camera owns the mouse); otherwise a click taps the phone where you click.
 
 ## How it works
 

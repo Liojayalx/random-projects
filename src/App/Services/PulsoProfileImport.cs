@@ -34,6 +34,8 @@ internal static class PulsoProfileImport
         keys["ArrowLeft"] = new(0x25, 0x4B, true);
         keys["ArrowDown"] = new(0x28, 0x50, true);
         keys["ArrowRight"] = new(0x27, 0x4D, true);
+        keys["Mouse0"] = new(0x01, 0, false);
+        keys["Mouse2"] = new(0x02, 0, false);
         return keys;
     }
 

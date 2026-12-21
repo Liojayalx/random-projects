@@ -52,14 +52,14 @@ internal static partial class Program
             Script("document.getElementById('mapping').close(); document.getElementById('applyBtn').click(); 'ok'");
             Until(() => applied is not null, "Aplicar a Pulso did not reach the app");
             if (applied is not { Ok: true }) throw new InvalidOperationException("Apply failed: " + applied?.Text);
-            if (saved is not { Enabled: true, SuppressOriginalKey: true } || !saved.Game.Enabled || saved.Mappings.Count != 5)
+            if (saved is not { Enabled: true, SuppressOriginalKey: true } || !saved.Game.Enabled || saved.Mappings.Count != 7)
                 throw new InvalidOperationException($"Unexpected mapping: enabled={saved.Enabled} game={saved.Game} keys={saved.Mappings.Count}");
             Until(() => Script("String(!document.getElementById('applyBtn').disabled)") == "true", "editor did not show the result");
             using (var shot = File.Create(Path.Combine(output, "pulso-editor-applied.png")))
                 Wait(window.View.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, shot).ContinueWith(_ => true), "screenshot");
             File.WriteAllText(Path.Combine(output, "result.txt"),
                 $"{applied.Value.Text}\nGame={saved.Game}\nKeys={string.Join(", ", saved.Mappings.Select(m => $"0x{m.Key!.VirtualKey:X2}:{m.Action}@{m.X:0.###},{m.Y:0.###}"))}\n");
-            Console.WriteLine("PULSO editor: loaded in WebView2, Aplicar a Pulso applied 5 keys + WASD/camera to the native mapping. " + applied.Value.Text);
+            Console.WriteLine("PULSO editor: loaded in WebView2, Aplicar a Pulso applied 7 bindings + WASD/camera to the native mapping. " + applied.Value.Text);
             return 0;
         }
         finally

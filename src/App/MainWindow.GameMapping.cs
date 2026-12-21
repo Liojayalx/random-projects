@@ -198,7 +198,22 @@ public partial class MainWindow
             GetSystemMetrics(virtualDesktop ? 78 : 0),
             GetSystemMetrics(virtualDesktop ? 79 : 1));
 
+        // While aiming, M1/M2 fire their mapped on-screen buttons (e.g. Disparar / Apuntar).
+        var flags = input.Mouse.ButtonFlags;
+        if ((flags & RawMouseLeftDown) != 0) HandleGameMouseButton(0x01, true);
+        if ((flags & RawMouseLeftUp) != 0) HandleGameMouseButton(0x01, false);
+        if ((flags & RawMouseRightDown) != 0) HandleGameMouseButton(0x02, true);
+        if ((flags & RawMouseRightUp) != 0) HandleGameMouseButton(0x02, false);
         return true;
+    }
+
+    private void HandleGameMouseButton(int virtualKey, bool down)
+    {
+        var button = new MappedKey(virtualKey, 0, false);
+        var mapping = _mappingSettings.Mappings.FirstOrDefault(m => m.Enabled && m.Key!.SamePhysicalKey(button));
+        if (mapping is null) return;
+        if (!down) { _mappingHolds.Process(button, false); return; }
+        if (_mappingSettings.Enabled && _viewModel.GetMappingTargetStatus() == "MappingReady") QueueMappedGesture(mapping);
     }
 
     [StructLayout(LayoutKind.Sequential)]

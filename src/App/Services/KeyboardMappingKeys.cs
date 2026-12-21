@@ -9,6 +9,7 @@ internal static class KeyboardMappingKeys
     internal static string Display(MappedKey? key)
     {
         if (key is null) return LocalizationService.Get("MappingCaptureHint");
+        if (key.IsMouseButton) return key.VirtualKey == 0x01 ? "M1" : "M2";
         var name = new StringBuilder(128);
         if (key.ScanCode != 0 && GetKeyNameText((key.ScanCode << 16) |
                 (key.Extended ? 1 << 24 : 0), name, name.Capacity) != 0)

@@ -14,7 +14,10 @@ internal sealed record MappedKey(int VirtualKey, int ScanCode, bool Extended)
     internal bool SamePhysicalKey(MappedKey other) => ScanCode != 0 && other.ScanCode != 0
         ? ScanCode == other.ScanCode && Extended == other.Extended
         : VirtualKey == other.VirtualKey && Extended == other.Extended;
+    // Left/right mouse buttons fire only while game mouse-look owns the mouse (PULSO M1/M2).
+    internal bool IsMouseButton => VirtualKey is 0x01 or 0x02 && ScanCode == 0;
     internal string? Validate() =>
+        IsMouseButton ? null :
         VirtualKey is < 0x08 or > 0xFE or 0xE5 or 0xE7 or 0xFF || ScanCode is < 0 or > 0x1FF
             ? "MappingUnsupportedKey" : null;
 }
