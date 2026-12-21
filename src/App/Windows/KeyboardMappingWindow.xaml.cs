@@ -219,7 +219,7 @@ public partial class KeyboardMappingWindow : IPhoneMirror.UI.Controls.RoundedWin
         if (IsEditing) return;
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Filter = LocalizationService.Get("PulsoImportFilter") + " (*.json)|*.json",
+            Filter = LocalizationService.Get("PulsoImportFilter") + " (*.json;*.cfg)|*.json;*.cfg",
             CheckFileExists = true,
         };
         if (dialog.ShowDialog(this) != true) return;

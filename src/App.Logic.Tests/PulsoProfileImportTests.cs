@@ -55,7 +55,29 @@ internal static class PulsoProfileImportTests
             try { PulsoProfileImport.Import(bad, current); Check(false, "rejected invalid profile: " + bad[..Math.Min(40, bad.Length)]); }
             catch (Exception e) when (e is InvalidDataException or System.Text.Json.JsonException) { }
         }
-        Console.WriteLine("PULSO profile import: settings, game stick/look, key mapping, M1/M2 mouse buttons and invalid input passed.");
+        // BlueStacks game control file (.cfg): Dpad -> WASD stick, Pan -> camera + M1 fire, Tap -> keys.
+        var blue = PulsoProfileImport.Import("""
+            {"ControlSchemes":[{"Name":"other","Selected":false,"GameControls":[]},
+             {"Name":"free fire","Selected":true,"GameControls":[
+              {"Type":"Dpad","X":16.77,"Y":75.51,"KeyUp":"W","KeyDown":"S","KeyLeft":"A","KeyRight":"D","XRadius":8.11},
+              {"Type":"Pan","X":75.06,"Y":50.21,"LButtonX":86.61,"LButtonY":86.65,"Sensitivity":1.0,"KeyAction":"MouseLButton"},
+              {"Type":"Tap","X":97.5,"Y":74.04,"Key":"Space","Guidance":{"Key":"Jump"}},
+              {"Type":"Tap","X":3.32,"Y":64.19,"Key":"Tab"},
+              {"Type":"Tap","X":96.21,"Y":54.05,"Key":"MouseRButton"},
+              {"Type":"Tap","X":10,"Y":10,"Key":"W"},
+              {"Type":"Tap","X":87.27,"Y":63.61,"Key":"Space","Guidance":{"Key":"Interact"}},
+              {"Type":"Tap","X":86.19,"Y":87.51,"Key":""}]}]}
+            """, current);
+        Check(blue.Name == "free fire" && blue.Settings.Enabled, "BlueStacks selected scheme");
+        Check(blue.Settings.Game is { Enabled: true, StickX: 17, StickY: 76, StickRadius: 8, LookX: 75, LookY: 50, LookSpeed: 100 },
+            "BlueStacks Dpad/Pan: " + blue.Settings.Game);
+        Check(blue.Imported == 4 && blue.Settings.Mappings.All(m => m.Validate() is null && m.DeviceCoordinates), "BlueStacks taps imported");
+        Check(blue.Settings.Mappings.Any(m => m.Key!.VirtualKey == 0x01 && m.Action == MappedTouchAction.HoldUntilRelease &&
+            Math.Abs(m.X - .8661) < 1e-9), "BlueStacks fire button");
+        Check(blue.Settings.Mappings.Any(m => m.Key!.VirtualKey == 0x09), "BlueStacks Tab key");
+        Check(blue.Skipped.Count == 2 && blue.Skipped.Any(x => x.Contains("(W)")) && blue.Skipped.Any(x => x.StartsWith("Interact")),
+            "BlueStacks WASD conflict and duplicate key skipped: " + string.Join(", ", blue.Skipped));
+        Console.WriteLine("PULSO profile import: settings, game stick/look, key mapping, M1/M2 mouse buttons, BlueStacks .cfg and invalid input passed.");
     }
 
     private static void Check(bool condition, string name)
