@@ -21,6 +21,7 @@ public partial class MainWindow
         {
             CancelMappedGesture();
             _mappingTimer?.Start();
+            _ = StartControlForMappingAsync();
         }
         RefreshMappingOverlays();
         if (on && _mappingOverlays.Count == 0)
@@ -63,6 +64,25 @@ public partial class MainWindow
                 { Frame = frame.Frame, FrameRotation = frame.Rotation });
         }
         return result;
+    }
+
+    private string? _mappingControlError;
+
+    // Keys only tap the phone once touch control runs; start it so editing ends ready to play.
+    private async Task StartControlForMappingAsync()
+    {
+        if (_viewModel.SelectedDevice is not { } device || _viewModel.GetMappingTargetStatus() != "MappingControlNotReady") return;
+        _mappingControlError = null;
+        try
+        {
+            await _viewModel.StartAutomationControlAsync(device.Udid, device.IsWireless || device.IsPairedNetwork, CancellationToken.None);
+        }
+        catch (Exception error)
+        {
+            _mappingControlError = error.Message;
+            DiagnosticLogger.Warning("keyboard_mapping", "auto_control_failed", ("type", error.GetType().Name));
+        }
+        RefreshMappingOverlays();
     }
 
     private string? BeginMappingPositionPick(KeyboardMappingEntry entry, Action<KeyboardMappingEntry?> completed)
@@ -126,6 +146,12 @@ public partial class MainWindow
             }
             var showAll = _mappingSettings.Enabled || _mappingEditMode;
             overlay.Update(surface, showAll ? _mappingSettings.Mappings : [], showAll ? _mappingSettings.Game : null);
+            if (_mappingEditMode)
+            {
+                var status = _viewModel.GetMappingTargetStatus();
+                overlay.EditStatus = status == "MappingReady" ? null
+                    : _mappingControlError ?? Localization.LocalizationService.Get(status);
+            }
             if (_mappingEditMode && !overlay.IsEditing && _mappingPick is null)
                 overlay.BeginEdit(() => _mappingSettings, ApplyKeyboardMapping, () => SetMappingEditMode(false));
         }

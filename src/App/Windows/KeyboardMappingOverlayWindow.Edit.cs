@@ -19,6 +19,8 @@ internal sealed partial class KeyboardMappingOverlayWindow
     private bool _editHold;
     private (Guid Id, (double X, double Y) Point)? _editDrag;
     private string? _editError;
+    // Why taps would not reach the phone right now (null when control is ready).
+    internal string? EditStatus { get; set; }
     internal bool IsEditing => _editApply is not null;
     private bool Interactive => IsPicking || IsEditing;
 
@@ -179,13 +181,14 @@ internal sealed partial class KeyboardMappingOverlayWindow
         var banner = _editPending is not null
             ? LocalizationService.Format("MappingEditPending", LocalizationService.Get(_editHold ? "MappingEditHold" : "MappingEditTap"))
             : LocalizationService.Get("MappingEditBanner");
+        if (EditStatus is { Length: > 0 } status) banner += Environment.NewLine + status;
         if (_editError is { Length: > 0 } error) banner += Environment.NewLine + error;
         var label = Text(banner, 12.5, foreground);
         label.MaxTextWidth = Math.Max(120, ActualWidth - 24 * scale);
         label.TextAlignment = TextAlignment.Center;
         var rect = new Rect((ActualWidth - label.MaxTextWidth) / 2 - 8 * scale, 10 * scale,
             label.MaxTextWidth + 16 * scale, label.Height + 12 * scale);
-        dc.DrawRoundedRectangle(background, new Pen(_editError is null ? accent : Brushes.OrangeRed, 1.5), rect, 8 * scale, 8 * scale);
+        dc.DrawRoundedRectangle(background, new Pen(_editError is null && EditStatus is null ? accent : Brushes.OrangeRed, 1.5), rect, 8 * scale, 8 * scale);
         dc.DrawText(label, new Point(rect.X + 8 * scale, rect.Y + 6 * scale));
     }
 
