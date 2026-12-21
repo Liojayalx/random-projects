@@ -30,6 +30,10 @@ dialog{padding:23px;margin:auto;width:min(480px,94vw);max-height:90dvh;backgroun
 @media(max-width:800px){.workspace{grid-template-columns:minmax(0,1fr)}.titleline{padding:18px 0}.top>div{height:59px}.top .tools{gap:5px}.top .pill{display:none}.titleline .tools{flex-wrap:wrap}#members{display:grid;grid-template-columns:1fr 1fr;max-height:none}.status #saved{margin-left:0}.editgrid{gap:10px}.item{min-width:0}.mark{min-width:22px;min-height:22px;width:5.8cqw;height:5.8cqw;font-size:2cqw}.mark.wide,.mark.mouse{font-size:1.7cqw}.mark.stick{font-size:1.75cqw}#zone{min-height:auto}.top .brand{font-size:17px}.top .brand>svg{width:28px}.by{display:none}.notice{margin-bottom:15px}.bar .tools{flex-wrap:wrap}}
 @media(max-width:530px){.container,.top>div{padding-inline:12px}.titleline .tools{width:100%;justify-content:space-between}.titleline .primary{min-width:70px}.titleline button{font-size:12px!important}.bar{gap:8px;padding:11px}.source{font-size:12px}.item{font-size:12px;padding:8px 5px;gap:6px}.item svg{display:none}.foot .coords{display:none}.top .tools>.ic{width:25px}.foot .flex{font-size:11px}.titleline .tools button{padding:0 9px;gap:5px}#members{padding:7px 6px}.editbox{padding:13px}kbd{font-size:10px}.sub{font-size:12px}}
 
+.chip{display:inline-flex;align-items:center;gap:6px;padding:0 10px;min-height:30px;border:1px dashed #56627a;border-radius:8px;font-size:12px;font-weight:600;cursor:grab;color:#d4dbe6;user-select:none;background:#1a1f28}.chip:hover{border-color:var(--lime);color:var(--lime)}.chip svg{width:14px;height:14px}
+.mark.pending{border:2px dashed var(--lime);color:var(--lime);cursor:default;animation:pend .9s ease-in-out infinite alternate}@keyframes pend{to{box-shadow:0 0 0 9px #c2fa6926}}
+.mark.hovered:not(.pending){border-color:var(--ice);box-shadow:0 0 0 4px #80c9ff33}
+.prompt{position:absolute;z-index:6;display:flex;align-items:center;gap:7px;white-space:nowrap;background:#12151cf2;border:1px solid var(--lime);border-radius:10px;padding:7px 9px;font-size:12px;color:var(--fg);box-shadow:0 8px 24px #0008}.prompt b{color:var(--lime)}.prompt button{min-height:26px;padding:0 8px;font-size:12px}
 #mapping{width:min(660px,95vw)}.card{background:var(--l2);border:1px solid var(--line);border-radius:12px;padding:4px 16px;margin-top:14px}.card.off .pair{opacity:.45;pointer-events:none}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;font-size:14px;color:var(--fg);cursor:pointer}.toggle .flex{gap:12px}
 input[role=switch]{appearance:none;flex:none;width:44px;height:24px;min-width:44px;border-radius:12px;background:#0f1116;border:1px solid #4a5263;position:relative;cursor:pointer;padding:0;transition:background .15s,border-color .15s}
@@ -57,7 +61,7 @@ input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input
  <div class="workspace">
   <section>
    <div class="panel">
-    <div class="bar flex spread"><div class="source"><i data-i="landscape"></i><span id="source">Plantilla horizontal</span></div><div class="tools"><button class="plain small edit-only" id="ratio" title="Cambiar proporción"><span id="aspect">19.5 : 9</span><i data-i="cycle"></i></button><button class="small light edit-only" id="load"><i data-i="img"></i>Usar captura</button><button class="plain ic edit-only" id="clear" hidden title="Quitar captura" aria-label="Quitar captura"><i data-i="x"></i></button><button id="visible" title="Mostrar u ocultar controles" aria-label="Mostrar u ocultar controles" class="plain ic"><i data-i="eye"></i></button></div></div>
+    <div class="bar flex spread"><div class="source"><i data-i="landscape"></i><span id="source">Plantilla horizontal</span></div><div class="tools"><span class="chip edit-only" draggable="true" data-kind="tap" title="Arrastra a la pantalla y pulsa una tecla"><i data-i="plus"></i>Toque</span><span class="chip edit-only" draggable="true" data-kind="hold" title="Arrastra a la pantalla y pulsa una tecla"><i data-i="plus"></i>Mantener</span><button class="plain small edit-only" id="ratio" title="Cambiar proporción"><span id="aspect">19.5 : 9</span><i data-i="cycle"></i></button><button class="small light edit-only" id="load"><i data-i="img"></i>Usar captura</button><button class="plain ic edit-only" id="clear" hidden title="Quitar captura" aria-label="Quitar captura"><i data-i="x"></i></button><button id="visible" title="Mostrar u ocultar controles" aria-label="Mostrar u ocultar controles" class="plain ic"><i data-i="eye"></i></button></div></div>
     <div id="zone"><div id="stage" tabindex="0" class="edit" aria-label="Área de controles"><canvas id="board"></canvas><img id="photo" hidden alt="Pantalla de referencia"><div id="pins"></div></div></div>
     <div class="foot"><span class="flex"><i data-i="move"></i><span id="hint">Arrastra cada tecla hasta el botón correspondiente.</span></span><div id="coords" class="coords"></div></div>
    </div>
@@ -118,7 +122,7 @@ input[role=switch]:checked{background:var(--lime);border-color:var(--lime)}input
 </dialog>
 <dialog id="about">
  <div class="keyrow"><h2>Cómo usar Pulso</h2><button class="plain ic" data-dismiss aria-label="Cerrar"><i data-i="x"></i></button></div>
- <ol><li><b>Usar captura</b> coloca una imagen de tu pantalla debajo de los controles. Ajusta su posición arrastrándolos. Para más precisión, selecciona uno y usa las flechas.</li><li><b>Añadir</b> permite asignar una tecla o un clic. Cambia el gesto entre toque y mantener. Usa <b>Exportar</b> para copiar el perfil entre equipos.</li><li><b>Probar</b> solo muestra los gestos aquí. WASD mueve la palanca. Arrastra con el botón central del mouse para girar la cámara. Pulsa Esc para salir.</li><li><b>Usar en Pulso</b> explica cómo cargar el perfil en Pulso.exe, que envía los gestos por USB con multitáctil real, sin Mirract ni claves.</li></ol>
+ <ol><li><b>Usar captura</b> coloca una imagen de tu pantalla debajo de los controles. Ajusta su posición arrastrándolos. Para más precisión, selecciona uno y usa las flechas.</li><li><b>Haz clic en la pantalla</b> y pulsa una tecla para crear un control, o arrastra <b>Toque</b>/<b>Mantener</b>. Pasa el ratón sobre un control y pulsa otra tecla para cambiarla; <b>Supr</b> lo borra. <b>Añadir</b> también permite asignar una tecla o un clic. Cambia el gesto entre toque y mantener. Usa <b>Exportar</b> para copiar el perfil entre equipos.</li><li><b>Probar</b> solo muestra los gestos aquí. WASD mueve la palanca. Arrastra con el botón central del mouse para girar la cámara. Pulsa Esc para salir.</li><li><b>Usar en Pulso</b> explica cómo cargar el perfil en Pulso.exe, que envía los gestos por USB con multitáctil real, sin Mirract ni claves.</li></ol>
  <p>El perfil usa posiciones aproximadas. No se ha confirmado que Garena autorice su uso. No envíes gestos a juegos que prohíban estas herramientas.</p>
 </dialog>
 <dialog id="capture"><div class="keyrow"><h2 id="caph">Asignar tecla</h2><button data-dismiss class="plain ic" aria-label="Cancelar"><i data-i="x"></i></button></div><p>Presiona una letra, número, flecha, Mayús, espacio o un botón del mouse sobre el recuadro.</p><button id="captureKey">Esperando una tecla…</button><p id="keyerror" class="warn"></p><div class="tools"><button data-dismiss>Cancelar · Esc</button></div></dialog>
@@ -233,7 +237,7 @@ function render(){
   placement(n,b);n.classList.toggle('disabled',!usable(b));pins.append(n);
   const row=document.createElement('button');row.className='item';row.innerHTML=ico(b.icon)+'<span class="text"></span><kbd></kbd>';row.querySelector('span').textContent=b.name;row.querySelector('kbd').textContent=pretty(b.key);
   row.classList.toggle('disabled',!usable(b));row.onclick=()=>{if(mode==='edit')select(i)};$('members').append(row)
- });select(Math.min(selected,list().length-1));save();if($('mapping').open)renderMapping()
+ });select(Math.min(selected,list().length-1));save();if($('mapping').open)renderMapping();renderPending()
 }
 function select(i){
  selected=i;const b=cur(),special=['stick','cam'].includes(b.kind);
@@ -243,12 +247,15 @@ function select(i){
  $('remove').title=special?'Control base':'Eliminar asignación';
  show('kindfield',!special);show('distancefield',special);
  if(special){$('distance').value=b.size;put('distlabel',(b.kind==='cam'?'Alcance':'Radio')+' · '+b.size+'%')}else $('kind').value=b.kind;
- put('coords',pos(b));put('hint',b.kind==='cam'?'M3 es la rueda del mouse. Mantenla pulsada y arrastra.':'Arrastra cada tecla hasta el botón correspondiente.')
+ put('coords',pos(b));put('hint',b.kind==='cam'?'M3 es la rueda del mouse. Mantenla pulsada y arrastra.':DEFAULT_HINT)
 }
 function updatePosition(b,x,y){limit(b,x,y);placement(pins.children[selected],b);put('coords',pos(b))}
 function relative(e){const r=stage.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]}
 pins.addEventListener('pointerdown',e=>{
- let n=e.target.closest('.mark');if(!n||e.button!==0||mode!=='edit')return;
+ if(e.target.closest('.prompt'))return;
+ let n=e.target.closest('.mark');
+ if(!n){if(e.button===0&&mode==='edit'&&!picking){e.preventDefault();const [x,y]=relative(e);startPending(x,y,pending?.kind||'tap')}return}
+ if(n.classList.contains('pending')||e.button!==0||mode!=='edit')return;
  e.preventDefault();select(+n.dataset.i);stage.focus({preventScroll:true});n.setPointerCapture(e.pointerId);
  const [x,y]=relative(e);drag={id:e.pointerId,dx:x-cur().x,dy:y-cur().y,moved:false}
 });
@@ -355,6 +362,12 @@ window.addEventListener('keydown',e=>{
   if(indexOf(e.code)>=0){if(opts().enabled&&opts().block)e.preventDefault();if(!e.repeat)keyPress(e.code)}return
  }
  if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ const plainKey=!e.ctrlKey&&!e.altKey&&!e.metaKey;
+ if(pending){e.preventDefault();if(e.key==='Escape')clearPending();else if(plainKey&&!e.repeat)place(e.code);return}
+ if(hover>=0&&plainKey&&!e.repeat&&!e.code.startsWith('Arrow')){
+  if(e.code==='Delete'||e.code==='Backspace'){e.preventDefault();removeAt(hover);return}
+  if(keyRE.test(e.code)){e.preventDefault();rekey(hover,e.code);return}
+ }
  if(e.code==='KeyZ'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('undo').click();return}
  if(e.code.startsWith('Arrow')){
   e.preventDefault();if(!e.repeat)remember();
@@ -416,6 +429,55 @@ document.addEventListener('fullscreenchange',()=>{
 window.addEventListener('blur',()=>{endDrag();endControl()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)endControl()});
 window.addEventListener('resize',()=>{stage.style.maxWidth=innerHeight*(document.fullscreenElement?1:.68)*ratio+'px'});
+// Estilo BlueStacks: clic en la pantalla para crear una tecla, pasar el ratón y pulsar para cambiarla.
+const DEFAULT_HINT='Haz clic en la pantalla para añadir una tecla. Pasa el ratón sobre una y pulsa otra tecla para cambiarla.';
+let hover=-1,pending=null;
+const taken=(k,except)=>list().some((b,i)=>i!==except&&(b.key===k||b.kind==='stick'&&dirs.includes(k)));
+function hint(t){put('hint',t)}
+function startPending(x,y,kind){
+ if(list().length>=32)return tell('Máximo 32 controles.');
+ pending={x:clamp(x,.03,.97),y:clamp(y,.05,.95),kind};renderPending();hint('Pulsa la tecla para este '+(kind==='hold'?'botón (mantener)':'toque')+'. Esc cancela.');stage.focus({preventScroll:true})
+}
+function clearPending(){pending=null;renderPending();hint(DEFAULT_HINT)}
+function renderPending(){
+ pins.querySelectorAll('.pending,.prompt').forEach(n=>n.remove());
+ if(!pending||mode!=='edit')return;
+ const m=document.createElement('div');m.className='mark pending';m.textContent='?';m.style.left=pending.x*100+'%';m.style.top=pending.y*100+'%';pins.append(m);
+ const p=document.createElement('div');p.className='prompt';
+ p.innerHTML='<span>Pulsa una <b>tecla</b></span><button class="small" data-k="Mouse0">M1</button><button class="small" data-k="Mouse2">M2</button><button class="small" data-kind>'+(pending.kind==='hold'?'Mantener':'Toque')+'</button><button class="plain ic small" data-x aria-label="Cancelar">'+ico('x')+'</button>';
+ p.style.left=pending.x*100+'%';p.style.top=pending.y*100+'%';
+ p.style.transform='translate(-50%,'+(pending.y<.3?'44px':'calc(-100% - 44px)')+')'+(pending.x<.15?' translateX(40%)':pending.x>.85?' translateX(-40%)':'');
+ p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>place(b.dataset.k));
+ p.querySelector('[data-kind]').onclick=()=>{pending.kind=pending.kind==='hold'?'tap':'hold';renderPending()};
+ p.querySelector('[data-x]').onclick=clearPending;
+ pins.append(p)
+}
+function place(k){
+ if(!keyRE.test(k))return hint('Esa tecla no está disponible. Prueba con otra (Esc cancela).');
+ if(taken(k,-1))return hint(pretty(k)+' ya tiene una acción. Prueba con otra (Esc cancela).');
+ remember();const b={name:'Acción '+(list().length+1),key:k,x:pending.x,y:pending.y,kind:pending.kind,icon:k.startsWith('Mouse')?'mouse':'keyboard',size:12};
+ limit(b,b.x,b.y);list().push(b);selected=list().length-1;pending=null;render();hint(DEFAULT_HINT);tell(pretty(k)+' añadido. Cambia el nombre abajo si quieres.')
+}
+function rekey(i,k){
+ const b=list()[i];if(['stick','cam'].includes(b.kind))return hint(b.name+' es un control base.');
+ if(b.key===k)return;
+ if(taken(k,i))return hint(pretty(k)+' ya tiene una acción.');
+ remember();b.key=k;if(k.startsWith('Mouse'))b.icon='mouse';selected=i;render();hint(b.name+' → '+pretty(k))
+}
+function removeAt(i){
+ const b=list()[i];if(['stick','cam'].includes(b.kind)||list().length<2)return;
+ remember();list().splice(i,1);hover=-1;render();hint(b.name+' eliminado · Ctrl+Z para deshacer')
+}
+pins.addEventListener('pointerover',e=>{
+ const n=e.target.closest('.mark:not(.pending)'),i=n&&mode==='edit'?+n.dataset.i:-1;
+ if(i===hover)return;hover=i;[...pins.children].forEach((m,j)=>m.classList.toggle('hovered',j===hover));
+ if(pending||drag)return;
+ if(hover>=0){const b=list()[hover];hint(['stick','cam'].includes(b.kind)?b.name+': arrastra para moverlo.':'Pulsa una tecla para cambiar '+b.name+' · Supr para borrar')}else hint(DEFAULT_HINT)
+});
+pins.addEventListener('pointerleave',()=>{hover=-1;[...pins.children].forEach(m=>m.classList.remove('hovered'));if(!pending)hint(DEFAULT_HINT)});
+document.querySelectorAll('.chip').forEach(c=>c.ondragstart=e=>{e.dataTransfer.setData('text/x-pulso',c.dataset.kind);e.dataTransfer.effectAllowed='copy'});
+stage.addEventListener('dragover',e=>{if(mode==='edit'&&e.dataTransfer.types.includes('text/x-pulso')){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+stage.addEventListener('drop',e=>{const k=e.dataTransfer.getData('text/x-pulso');if(!k||mode!=='edit')return;e.preventDefault();const [x,y]=relative(e);startPending(x,y,k)});
 // Mapeo de teclado: ajustes rápidos del perfil.
 const special=kind=>list().find(b=>b.kind===kind);
 const gestureName={tap:'Toque',hold:'Mantener'};
