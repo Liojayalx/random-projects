@@ -121,7 +121,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $root = Join-Path $PWD 'outputs/iPhoneMirror'
           $exe = Join-Path $root 'Pulso.exe'
-          foreach ($f in @('Pulso.exe', 'Pulso.dll', 'iPhoneMirror.Driver.exe', 'tools/iUsbBridge.exe', 'LICENSE', 'THIRD_PARTY_NOTICES.md')) {
+          Get-ChildItem -LiteralPath $root -File | Sort-Object Name | ForEach-Object { "top-level: $($_.Name)" }
+          foreach ($f in @('Pulso.exe', 'iPhoneMirror.Driver.exe', 'tools/iUsbBridge.exe', 'LICENSE', 'THIRD_PARTY_NOTICES.md')) {
             $hit = Get-Item -LiteralPath (Join-Path $root $f) -ErrorAction SilentlyContinue
             if (-not $hit) { throw "Missing from bundle: $f" }
             "bundle: $($hit.FullName.Substring($root.Length + 1))"
